@@ -47,6 +47,19 @@ ArchivesSpacePublic::Application.config.after_initialize do
     # we can end up with <p><p>CONTENT</p></p> being rendered.
     def render(type, note, result)
       result = render_orig(type, note, result)
+
+      if type == 'langmaterial' && result['note_text'].present?
+        result['note_text'] = result['note_text'].gsub(
+          %r{(<span[^>]*class=(['"]).*?\bdescriptivenote\b.*?\2[^>]*>.*?)(?:\s*<br\s*/?>\s*)+(</span>)}mi,
+          '\1\3'
+        )
+
+        result['note_text'] = result['note_text'].gsub(
+          %r{(<p[^>]*class=(['"]).*?\bdescriptivenote\b.*?\2[^>]*>.*?)(?:\s*<br\s*/?>\s*)+(</p>)}mi,
+          '\1\3'
+        )
+      end
+
       if result['note_text'] =~ /\A<p>\s*(<p>.*<\/p>)\s*<\/p>\z/m
         result['note_text'] = Regexp.last_match(1).strip
       end

@@ -26,6 +26,32 @@ class AccessionConverter < Converter
     agent_contact_1_salutation
     agent_contact_1_telephone_1_number
     agent_contact_1_telephone_1_ext
+    agent_contact_2_address_1
+    agent_contact_2_address_2
+    agent_contact_2_address_3
+    agent_contact_2_city
+    agent_contact_2_country
+    agent_contact_2_email
+    agent_contact_2_fax_1_number
+    agent_contact_2_name
+    agent_contact_2_post_code
+    agent_contact_2_region
+    agent_contact_2_salutation
+    agent_contact_2_telephone_1_number
+    agent_contact_2_telephone_1_ext
+    agent_contact_3_address_1
+    agent_contact_3_address_2
+    agent_contact_3_address_3
+    agent_contact_3_city
+    agent_contact_3_country
+    agent_contact_3_email
+    agent_contact_3_fax_1_number
+    agent_contact_3_name
+    agent_contact_3_post_code
+    agent_contact_3_region
+    agent_contact_3_salutation
+    agent_contact_3_telephone_1_number
+    agent_contact_3_telephone_1_ext
     agent_name_1_authority_id
     agent_name_1_dates
     agent_name_1_fuller_form
@@ -349,13 +375,16 @@ class AccessionConverter < Converter
     attributes = agent_creation_attributes(values)
     agent = ASpaceImport::JSONModel(agent_type.to_sym).new
     agent.names = [build_agent_name(agent_type, attributes[:name])]
-
-    contact = build_agent_contact(attributes[:contact], attributes[:telephone], attributes[:fax])
-    agent.agent_contacts = [contact] if contact
+    contacts = build_agent_contacts(attributes[:contact])
+    agent.agent_contacts = contacts
 
     note = build_agent_note(attributes[:note])
     agent.notes = [note] if note
-
+    if agent_type == "agent_person" && agent.names.find {|name|
+         name['primary_name'].nil? || name['primary_name'].empty?
+       }
+      raise "bad agent #{agent.inspect}"
+    end
     agent
   end
 
@@ -373,21 +402,35 @@ class AccessionConverter < Converter
     name
   end
 
-
-  def build_agent_contact(contact_values, telephone_values, fax_values)
-    values = contact_values.values + telephone_values.values + fax_values.values
-    return nil if values.all? {|value| blank_agent_value?(value) }
-
-    contact = ASpaceImport::JSONModel(:agent_contact).new
-    assign_agent_properties(contact, :agent_contact, contact_values)
-    contact.telephones = [
-      build_agent_telephone('fax', fax_values),
-      build_agent_telephone('home', telephone_values),
-    ].compact
-
-    contact
+  def build_agent_contacts(numbered_contact_values)
+    contacts = []
+    ordered_contact_values(numbered_contact_values).each do |contact_values|
+      next if contact_values.values.compact.empty?
+      contact = ASpaceImport::JSONModel(:agent_contact).new
+      assign_agent_properties(contact, :agent_contact, contact_values)
+      ordered_contact_values(contact_values, "fax").each do |fax_values|
+        contact.telephones << build_agent_telephone('fax', fax_values)
+      end
+      ordered_contact_values(contact_values, "telephone").each do |telephone_values|
+        contact.telephones << build_agent_telephone('home', telephone_values)
+      end
+      contacts << contact
+    end
+    contacts
   end
 
+  def ordered_contact_values(contact_values, prefix=nil)
+    contact_values.each_with_object([]) do |(numbered_property, value), ordered_values|
+      next if prefix && !numbered_property.start_with?(prefix)
+      if prefix
+        numbered_property = numbered_property.delete_prefix("#{prefix}_")
+      end
+      i, property = numbered_property.split('_', 2)
+      i = i.to_i - 1
+      ordered_values[i] ||= {}
+      ordered_values[i][property] = value
+    end
+  end
 
   def build_agent_telephone(number_type, values)
     return nil if blank_agent_value?(values['number'])
@@ -440,18 +483,10 @@ class AccessionConverter < Converter
 
 
   def agent_creation_attributes(values)
-    contact = agent_group_values(values, 'agent_contact_1_')
-    telephone = {
-      'number' => contact.delete('telephone_1_number'),
-      'ext' => contact.delete('telephone_1_ext'),
-    }
-    fax = {'number' => contact.delete('fax_1_number')}
-
+    contact = agent_group_values(values, 'agent_contact_')
     {
       :name => agent_group_values(values, 'agent_name_1_'),
       :contact => contact,
-      :telephone => telephone,
-      :fax => fax,
       :note => {
         'content' => values['note_1_content'],
         'citation' => values['note_1_citation'],

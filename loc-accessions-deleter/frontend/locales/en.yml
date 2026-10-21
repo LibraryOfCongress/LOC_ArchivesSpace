@@ -1,0 +1,7 @@
+en:
+  job:
+    types:
+      loc_delete_accessions_job: Delete Accessions
+  loc_delete_accessions_job:
+    repository: Repository
+    secret: Enter "DELETE"

@@ -1,3 +1,20 @@
+/*
+ * custom.css Table of Contents
+ * 01. Design Tokens (:root)
+ * 02. Global Base + Typography
+ * 03. Header + Primary Navigation
+ * 04. Homepage Search + Form Controls
+ * 05. Repo/Collections Listing + Sidebar
+ * 06. Breadcrumbs + Shared Record Context
+ * 07. Tabs + Record Content Layout
+ * 08. Repository Show + "What's In" + Help
+ * 09. Resource/Object Detail + Facets + Accordion
+ * 10. Containers + Agents + Objects
+ * 11. Responsive Overrides
+ * 12. Targeted Fixes
+ */
+
+/* ===== 01. DESIGN TOKENS (:ROOT) ===== */
 :root {
   /* Defined Color Variables */
   --primary-blue: #0076AD;
@@ -5,10 +22,29 @@
   --bg-light-gray: #f4f4f4;
   --border-gray: #ccc;
 
+  /* Font Size Scale */
+  --fs-h1: 1.5rem;
+  --fs-h2: 1.25rem;
+  --fs-h3: 1.125rem;
+  --fs-h4: 1rem;
+  --fs-h5: 0.875rem;
+  --fs-heading-18: 18px;
+  --fs-heading-20: 20px;
+  --fs-heading-23: 1.458rem;
+  --fs-home-h3: 1.215rem;
+  --fs-section-title: 1rem;
+  --fs-sidebar-heading: 0.875rem;
+  --fs-form-label: 0.972rem;
+  --fs-ui-base: 1.053rem;
+  --fs-button-sm: 0.85rem;
+  --fs-icon-md: 1.3rem;
+  --fs-text-14: 14px;
+
   --lang-dropdown-width: 14rem;
   --lang-dropdown-height: 2.5rem;
 }
 
+/* ===== 02. GLOBAL BASE + TYPOGRAPHY ===== */
 @font-face {
   font-family: 'Open Sans Bold';
   src: url('/assets/fonts/OpenSans-Bold.ttf') format('truetype');
@@ -42,17 +78,19 @@ h1,
 .site-title {
   font-family: 'Open Sans Bold', sans-serif !important;
   font-weight: 400 !important;
+  color: var(--primary-text);
 }
 
 #main_content_wrapper {
   flex-grow: 1;
 }
 
-/* HEADER: TITLE TEXT STYLING */
+/* ===== 03. HEADER + PRIMARY NAVIGATION ===== */
+/* Header: Title Text Styling */
 #header h1 {
   font-family: 'Open Sans Bold', sans-serif;
   color: var(--primary-blue) !important;
-  font-size: 20px;
+  font-size: var(--fs-heading-20);
   text-decoration: underline var(--primary-blue) !important;
   text-decoration-skip-ink: none !important;
   font-feature-settings: 'liga' off, 'clig' off !important;
@@ -111,33 +149,7 @@ h1,
   margin-left: 1.5rem;
 }
 
-/* .staff-access-container {
-  display: flex;
-  align-items: center;
-  height: 68.85px;
-  flex-shrink: 0;
-  min-width: fit-content;
-  margin-left: auto;
-}
-
-.staff-access-link {
-  font-family: 'Open Sans Regular', sans-serif !important;
-  color: var(--primary-blue) !important;
-  text-decoration: underline !important;
-  text-decoration-skip-ink: none !important;
-  font-size: 1rem !important;
-  white-space: nowrap;
-  margin-right: 0.45rem;
-}
-
-.staff-access-link:visited,
-.staff-access-link:hover,
-.staff-access-link:active {
-  color: var(--primary-blue) !important;
-  text-decoration: underline !important;
-} */
-
-/* NAVIGATION BAR: BASE STYLES, BORDERS, AND ITEM ALIGNMENT */
+/* Navigation Bar: Base Styles, Borders, and Item Alignment */
 .navbar-light .navbar-toggler-icon,
 .navbar-default .navbar-toggler-icon {
   background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 30 30' xmlns='http://www.w3.org/2000/svg'%3e%3cpath stroke='rgba(0, 0, 0, 0.85)' stroke-width='2.5' stroke-linecap='round' stroke-miterlimit='10' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e") !important;
@@ -159,6 +171,25 @@ h1,
   box-shadow: none !important;
 }
 
+@media (min-width: 992px) {
+  #sidebar #tree-container {
+    will-change: transform;
+    height: 600px !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+  }
+
+  #loc_record_container #sidebar #infinite-tree-container {
+    max-height: calc(100vh - 260px);
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  #loc_record_container #sidebar #infinite-tree-container .infinite-tree {
+    min-height: 100%;
+  }
+}
+
 .navbar-default .navbar-nav {
   display: flex !important;
   justify-content: flex-start !important;
@@ -174,7 +205,7 @@ nav.navbar.navbar-inverse .navbar-brand,
 .navbar .navbar-nav > li > a,
 .navbar .navbar-brand {
   font-family: 'Open Sans Bold', sans-serif !important;
-  font-size: 1.053rem !important;
+  font-size: var(--fs-ui-base) !important;
   line-height: 1.62rem !important;
   padding-top: 0.648rem !important;
   padding-bottom: 0.648rem !important;
@@ -229,11 +260,12 @@ nav.navbar.navbar-inverse .navbar-brand,
   padding-right: 0.5rem !important;
 }
 
-/* MAIN HEADINGS (H2) AND SUBSEQUENT PARAGRAPH STYLING */
+/* ===== 04. HOMEPAGE SEARCH + FORM CONTROLS ===== */
+/* Main Headings (H2) and Subsequent Paragraph Styling */
 .col-sm-12 h2 {
   font-family: 'Open Sans Bold', sans-serif !important;
   color: var(--primary-text) !important;
-  font-size: 1.458rem !important;
+  font-size: var(--fs-heading-23) !important;
   margin-left: -0.4rem !important;
   margin-top: -0.25rem !important;
 }
@@ -241,7 +273,7 @@ nav.navbar.navbar-inverse .navbar-brand,
 .col-sm-12 h2 + div {
   font-family: 'Open Sans Regular', sans-serif !important;
   color: var(--primary-text) !important;
-  font-size: 0.972rem !important;
+  font-size: var(--fs-form-label) !important;
   margin-left: -0.4rem !important;
 }
 
@@ -251,21 +283,10 @@ nav.navbar.navbar-inverse .navbar-brand,
   font-size: 1.0935rem;
 }
 
-/* "Reading Rooms" Arrow with straight edges and sharp corners - temporarily disabled */
-/*.reading-rooms-link::after {
-  content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpolyline points='2 6 8 12 14 6' stroke='%230076AD' stroke-width='4' fill='none' stroke-linecap='square' stroke-linejoin='miter'/%3E%3C/svg%3E");
-  display: inline-block;
-  width: 0.8em;
-  height: 0.8em;
-  margin-left: 0.25em;
-  margin-bottom: 0.6em;
-  vertical-align: middle;
-}*/
-
 /* SEARCH AREA GENERAL STYLES, FONT, AND BACKGROUND */
 #welcomePageSearch.search * {
   color: var(--primary-text) !important;
-  font-size: 1.053rem !important;
+  font-size: var(--fs-ui-base) !important;
 }
 
 #welcomePageSearch.search {
@@ -291,7 +312,7 @@ nav.navbar.navbar-inverse .navbar-brand,
 #welcomePageSearch.search h3 {
   font-family: 'Open Sans Bold', sans-serif !important;
   color: var(--primary-text) !important;
-  font-size: 1.215rem !important;
+  font-size: var(--fs-home-h3) !important;
   margin-left: -0.4rem !important;
 }
 
@@ -300,7 +321,7 @@ nav.navbar.navbar-inverse .navbar-brand,
   font-family: 'Open Sans Regular', sans-serif !important;
   font-weight: normal !important;
   color: var(--primary-text) !important;
-  font-size: 0.972rem !important;
+  font-size: var(--fs-form-label) !important;
   margin-bottom: .25rem;
   display: block;
 }
@@ -309,7 +330,7 @@ nav.navbar.navbar-inverse .navbar-brand,
   font-family: 'Open Sans Regular', sans-serif !important;
   font-weight: normal !important;
   color: var(--primary-text) !important;
-  font-size: 0.972rem !important;
+  font-size: var(--fs-form-label) !important;
   margin-bottom: .25rem !important;
   display: block;
 }
@@ -319,14 +340,14 @@ nav.navbar.navbar-inverse .navbar-brand,
 
 #language_select_form label {
   font-family: 'Open Sans Regular', sans-serif !important;
-  font-size: 1.053rem !important;
+  font-size: var(--fs-ui-base) !important;
   color: var(--primary-text) !important;
   margin-right: 0.5rem !important;
 }
 
 #language_select_dropdown {
   font-family: 'Open Sans Regular', sans-serif !important;
-  font-size: 1.053rem !important;
+  font-size: var(--fs-ui-base) !important;
   color: var(--primary-text) !important;
   border-radius: 0 !important;
   border: 1px solid var(--primary-blue) !important;
@@ -339,7 +360,7 @@ nav.navbar.navbar-inverse .navbar-brand,
 
 #language_select_dropdown option {
   font-family: 'Open Sans Regular', sans-serif !important;
-  font-size: 1.053rem !important;
+  font-size: var(--fs-ui-base) !important;
   color: var(--primary-text) !important;
   background-color: #FFFFFF !important;
 }
@@ -363,7 +384,7 @@ nav.navbar.navbar-inverse .navbar-brand,
 /* BASE FORM CONTROL STYLES */
 #welcomePageSearch .search_row .form-control {
   font-family: 'Open Sans Regular', sans-serif !important;
-  font-size: 1.053rem !important;
+  font-size: var(--fs-ui-base) !important;
   font-style: normal !important;
   color: var(--primary-text) !important;
   border-radius: 0 !important;
@@ -398,7 +419,7 @@ nav.navbar.navbar-inverse .navbar-brand,
 /* DROPDOWN STYLING */
 #welcomePageSearch .search_row select.form-control option {
   font-family: 'Open Sans Regular', sans-serif !important;
-  font-size: 1.053rem !important;
+  font-size: var(--fs-ui-base) !important;
   font-style: normal !important;
   color: var(--primary-text) !important;
   background-color: #FFFFFF !important;
@@ -431,7 +452,7 @@ nav.navbar.navbar-inverse .navbar-brand,
   border: 1px solid var(--primary-blue) !important;
   border-radius: 0 !important;
   padding: 0.405rem 0.81rem !important;
-  font-size: 0.972rem !important;
+  font-size: var(--fs-form-label) !important;
   line-height: 1.215rem !important;
   text-align: center !important;
   display: inline-flex !important;
@@ -660,7 +681,7 @@ nav.navbar.navbar-inverse .navbar-brand,
 
 .custom-about-sections h3 {
   color: var(--primary-text);
-  font-family: "Open Sans Regular", sans-serif;
+  font-family: "Open Sans Bold", sans-serif;
   font-size: 20px;
   font-style: normal;
   font-weight: 700;
@@ -717,11 +738,12 @@ nav.navbar.navbar-inverse .navbar-brand,
 }
 
 
-/* REPOSITORIES PAGE HEADINGS */
+/* ===== 05. REPO/COLLECTIONS LISTING + SIDEBAR ===== */
+/* Repositories Page Headings */
 .col-sm-9 > h2:first-of-type {
   font-family: 'Open Sans Bold', sans-serif !important;
   color: var(--primary-text) !important;
-  font-size: 1rem !important;
+  font-size: var(--fs-h4) !important;
   margin-top: 0.2rem !important;
   margin-bottom: 0.5rem !important;
 }
@@ -729,7 +751,7 @@ nav.navbar.navbar-inverse .navbar-brand,
 .record-title {
   font-family: 'Open Sans Bold', sans-serif !important;
   color: #346fb1 !important;
-  font-size: 1rem !important;
+  font-size: var(--fs-section-title) !important;
   text-decoration: underline !important;
   text-decoration-skip-ink: none !important;
 }
@@ -850,7 +872,7 @@ nav.navbar.navbar-inverse .navbar-brand,
 .col-sm-3 h3 {
   font-family: 'Open Sans Bold', sans-serif !important;
   color: var(--primary-text) !important;
-  font-size: 1.5rem !important;
+  font-size: var(--fs-h1) !important;
 }
 
 /* SUBJECT & LANGUAGE BADGE */
@@ -910,7 +932,7 @@ nav.navbar.navbar-inverse .navbar-brand,
 
 /* SIDEBAR HEADING */
 #filter-sidebar.col-sm-3 > h3 {
-  font-size: 0.875rem !important;
+  font-size: var(--fs-sidebar-heading) !important;
   margin-top: -5px !important;
 }
 
@@ -918,12 +940,13 @@ nav.navbar.navbar-inverse .navbar-brand,
   margin-top: 0px !important;
 }
 
-/* RESOURCE PAGE HEADER & TITLE */
+/* ===== 06. BREADCRUMBS + SHARED RECORD CONTEXT ===== */
+/* Resource Page Header and Title */
 #main-content .information h1 {
   margin-top: 1rem !important;
   color: #000 !important;
   font-family: 'Open Sans Bold', sans-serif !important;
-  font-size: 1.5rem !important;
+  font-size: var(--fs-h1) !important;
 }
 
 /* COLLECTION AND IDENTIFIER */
@@ -939,8 +962,41 @@ nav.navbar.navbar-inverse .navbar-brand,
   font-weight: normal !important;
 }
 
-#main-content .information {
-  padding-bottom: 3rem !important;
+.breadcrumb li .record-type-badge {
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+  top: 1px;
+}
+
+.breadcrumb li .record-type-badge .fa {
+  display: inline-block;
+  vertical-align: middle;
+  line-height: 1;
+}
+
+.breadcrumb li .record-type-badge.repository .fa-home {
+  font-size: 0.875rem !important;
+  transform: none !important;
+}
+
+.breadcrumb li > a,
+.result_context a {
+  color: var(--primary-blue) !important;
+  text-decoration: underline !important;
+  text-decoration-skip-ink: none !important;
+}
+
+.breadcrumb li:has(> a) .record-type-badge,
+.breadcrumb li:has(> a) .record-type-badge .fa,
+.result_context :is(.repo_name, .resource_name, .archival_object_name):has(a) .record-type-badge,
+.result_context :is(.repo_name, .resource_name, .archival_object_name):has(a) .record-type-badge .fa {
+  color: var(--primary-blue) !important;
+}
+
+.breadcrumb li:not(:has(> a)) .record-type-badge,
+.breadcrumb li:not(:has(> a)) .record-type-badge .fa {
+  color: var(--primary-text) !important;
 }
 
 .information .inline-label {
@@ -948,7 +1004,8 @@ nav.navbar.navbar-inverse .navbar-brand,
   font-weight: 400 !important;
 }
 
-/* TABS NAVIGATION */
+/* ===== 07. TABS + RECORD CONTENT LAYOUT ===== */
+/* Tabs Navigation */
 #tabs .navbar-default {
   border-top: none !important;
   border-bottom: none !important;
@@ -1001,6 +1058,20 @@ nav.navbar.navbar-inverse .navbar-brand,
 }
 
 @media (min-width: 992px) {
+  #loc_record_container {
+    flex-wrap: nowrap !important;
+    align-items: stretch;
+  }
+
+  #loc_record_container > #sidebar {
+    display: flex;
+    flex-direction: column;
+  }
+
+  #loc_record_container > #infinite-records-container {
+    min-width: 0;
+  }
+
   .row > #sidebar.col-12.col-lg-3,
   .row > #sidebar.col-12.col-sm-3,
   #loc_record_container> #sidebar.col-lg-3,
@@ -1058,7 +1129,7 @@ nav.navbar.navbar-inverse .navbar-brand,
 #sidebar h2,
 #sidebar #tree-container .root-row.current .record-title {
   font-family: 'Open Sans Bold', sans-serif !important;
-  font-size: 18px !important;
+  font-size: var(--fs-heading-18) !important;
   color: var(--primary-text) !important;
 }
 
@@ -1101,7 +1172,7 @@ nav.navbar.navbar-inverse .navbar-brand,
 /* THE "SEARCH" BUTTON IN THE SIDEBAR */
 #sidebar .search input[type="submit"] {
   font-family: "Open Sans Bold" !important;
-  font-size: 0.85rem !important;
+  font-size: var(--fs-button-sm) !important;
   color: #FFFFFF !important;
 }
 
@@ -1111,7 +1182,7 @@ nav.navbar.navbar-inverse .navbar-brand,
 .infinite-records-container .upper-record-details h2 {
   font-family: 'Open Sans Bold', sans-serif !important;
   color: var(--primary-text) !important;
-  font-size: 18px !important;
+  font-size: var(--fs-heading-18) !important;
   font-weight: bold !important;
 }
 
@@ -1207,6 +1278,19 @@ dl.row.administrative_notes dd {
   font-family: 'Open Sans Regular', sans-serif;
   color: var(--primary-text);
   margin-bottom: 0.5rem;
+}
+
+#main-content.objects .accessrestrict-note h3 {
+  color: var(--primary-text) !important;
+  font-family: 'Open Sans Bold', sans-serif !important;
+  font-size: 1rem !important;
+  line-height: 1.4 !important;
+}
+
+#main-content.objects .accessrestrict-note h3 a {
+  color: var(--primary-blue) !important;
+  text-decoration: underline !important;
+  text-decoration-skip-ink: none !important;
 }
 
 .abstract.single_note {
@@ -1339,10 +1423,11 @@ dl.row.administrative_notes dd {
   transform: translateX(-17.5px);
 }
 
-/* REPOSITORY SHOW PAGE MAIN CONTENT TITLE */
+/* ===== 08. REPOSITORY SHOW + "WHAT'S IN" + HELP ===== */
+/* Repository Show Page Main Content Title */
 #main-content.repositories h1 {
   font-family: 'Open Sans Bold', sans-serif !important;
-  font-size: 1.25rem !important;
+  font-size: var(--fs-h2) !important;
   color: var(--primary-text) !important;
   text-decoration: none !important;
 }
@@ -1381,17 +1466,13 @@ dl.row.administrative_notes dd {
 #whats-in-container h2.repository-header,
 #whats-in-container .repository-header {
   font-family: 'Open Sans Bold', sans-serif;
-  font-size: 1rem !important;
+  font-size: var(--fs-section-title) !important;
   color: var(--primary-text);
   padding: 0.75rem 1.25rem;
   margin: 0;
   border-bottom: 1px solid var(--border-gray);
   text-align: left;
   background-color: var(--bg-light-gray);
-}
-
-#whats-in-container .repository-content {
-  padding: 1.5rem 0 !important;
 }
 
 #whats-in-container .list-inline {
@@ -1411,16 +1492,6 @@ dl.row.administrative_notes dd {
   border: none !important;
   background: transparent !important;
   box-shadow: none !important;
-}
-
-#whats-in-container .repository-header {
-  font-family: 'Open Sans Bold', sans-serif;
-  font-size: 1rem;
-  color: var(--primary-text);
-  padding: 0.75rem 1.25rem;
-  margin: 0;
-  border-bottom: 1px solid var(--border-gray);
-  text-align: left;
 }
 
 #whats-in-container {
@@ -1453,10 +1524,8 @@ dl.row.administrative_notes dd {
   text-align: center;
 }
 
-.whats-in-item a .fa {
-  font-size: 2.8rem;
-  line-height: 1;
-  color: var(--primary-blue);
+.whats-in-item a .fa-archive {
+  color: var(--primary-text);
 }
 
 .whats-in-item {
@@ -1515,7 +1584,7 @@ dl.row.administrative_notes dd {
     color: var(--primary-blue);
 }
 
-/* ASK A LIBRARIAN SECTION */
+/* Ask a Librarian Section */
 .need-help-container {
   display: flex;
   align-items: center;
@@ -1548,14 +1617,14 @@ dl.row.administrative_notes dd {
 }
 
 .need-help-container .fa-comment {
-  font-size: 1.3rem;
+  font-size: var(--fs-icon-md);
   color: var(--primary-blue);
   margin-left: 0.3em;
 }
 
 .collection-results-header {
   font-family: "Open Sans Bold", sans-serif;
-  font-size: 1rem !important;
+  font-size: var(--fs-section-title) !important;
   color: var(--primary-text);
   margin-bottom: 0;
 }
@@ -1677,11 +1746,6 @@ dl.row.administrative_notes dd {
   margin-top: -0.7rem;
 }
 
-.result_context .repo_name a {
-  text-decoration: underline !important;
-  text-decoration-skip-ink: none !important;
-}
-
 .result_context .fa-home {
   color: var(--primary-blue) !important;
   position: relative;
@@ -1726,6 +1790,7 @@ dl.row.administrative_notes dd {
   font-size: 0.875rem;
 }
 
+/* ===== 09. RESOURCE/OBJECT DETAIL + FACETS + ACCORDION ===== */
 .date-range-toggle {
   margin-top: 0 !important;
   margin-bottom: 0.50rem !important;
@@ -1922,7 +1987,7 @@ input.btn.btn-primary[type="submit"] {
 
 #main-content part {
   font-family: "Open Sans Bold" !important;
-  font-size: 1.25rem !important;
+  font-size: var(--fs-h2) !important;
   color: var(--primary-text) !important;
 }
 
@@ -1942,16 +2007,7 @@ input.btn.btn-primary[type="submit"] {
 }
 
 .row.my-3.align-items-center .collection-results-header {
-  font-family: "Open Sans Bold", sans-serif;
-  font-size: 1rem !important;
-  color: var(--primary-text);
-  margin-bottom: 0;
   margin-left: 0px !important;
-}
-
-#main-content #info_row h1 a.record-title {
-  color: inherit;
-  text-decoration: none !important;
 }
 
 .collection-header .repo-context .fa-home {
@@ -1979,11 +2035,17 @@ input.btn.btn-primary[type="submit"] {
 
 .collection-header .record-type-badge.archival_object {
   font-family: 'Open Sans Bold', sans-serif !important;
+  color: var(--primary-text) !important;
+  font-size: var(--fs-text-14) !important;
+}
+
+.collection-header .record-type-badge.archival_object .fa {
+  color: var(--primary-text) !important;
 }
 
 #main-content .information h1 a.record-title {
   color: var(--primary-text) !important;
-  font-size: 1.25rem !important;
+  font-size: var(--fs-h2) !important;
   font-family: 'Open Sans Bold', sans-serif !important;
   text-decoration: none !important;
 }
@@ -2060,7 +2122,6 @@ input.btn.btn-primary[type="submit"] {
 
 .custom-search-heading {
   font-family: 'Open Sans Bold', sans-serif !important;
-  font-size: 0.875rem !important;
   padding-top: 0.25rem;
   margin-bottom: 1.25rem;
   line-height: 1.2;
@@ -2081,10 +2142,6 @@ input.btn.btn-primary[type="submit"] {
 
 #loc_record_container #sidebar::before {
   height: 167px;
-}
-
-#loc_record_container #sidebar:has(#date-range-fields:not(.d-none))::before {
-  height: 207px !important;
 }
 
 #loc_record_container .filter_more .need-help-container {
@@ -2207,6 +2264,30 @@ input.btn.btn-primary[type="submit"] {
   font-size: 0.875rem;
 }
 
+#main-content.row #info_row .information h1,
+#main-content.row #info_row .information h1 a.record-title {
+  font-size: var(--fs-h1) !important;
+}
+
+#loc_record_container .resizable-content-pane h2 {
+  font-size: var(--fs-h2) !important;
+}
+
+#loc_record_container .resizable-content-pane h3 {
+  font-size: var(--fs-h3) !important;
+}
+
+#loc_record_container .resizable-content-pane h4,
+#loc_record_container #fa dt {
+  font-size: var(--fs-h4) !important;
+}
+
+#loc_record_container .resizable-content-pane h5,
+#loc_record_container #sidebar h2,
+#loc_record_container .record-type-badge.resource {
+  font-size: var(--fs-h5) !important;
+}
+
 #loc_record_container .dates-is-single-date {
   margin-top: -0.2rem;
   margin-bottom: 0.6rem;
@@ -2280,10 +2361,6 @@ input.btn.btn-primary[type="submit"] {
   text-decoration: none;
 }
 
-#res_accordion .accordion-toggle span {
-  text-decoration: underline;
-}
-
 #res_accordion .accordion-icon {
   background-color: var(--primary-blue);
   border: none;
@@ -2301,11 +2378,6 @@ input.btn.btn-primary[type="submit"] {
   align-items: center;
   justify-content: center;
   line-height: 1;
-}
-
-#res_accordion .card {
-  border-color: #aaa !important;
-  border-width: 1.75px;
 }
 
 #res_accordion .accordion-toggle.collapsed .accordion-icon::before {
@@ -2329,7 +2401,7 @@ input.btn.btn-primary[type="submit"] {
 }
 
 #loc_record_container #add_desc h3 {
-  font-size: 1rem !important;
+  font-size: 1.125rem !important;
 }
 
 #loc_record_container #add_desc .abstract.single_note h3 {
@@ -2355,7 +2427,7 @@ input.btn.btn-primary[type="submit"] {
 }
 
 #loc_record_container #subj_list h3 {
-  font-size: 1rem !important;
+  font-size: 1.125rem !important;
 }
 
 #loc_record_container #fa dt {
@@ -2364,7 +2436,7 @@ input.btn.btn-primary[type="submit"] {
 }
 
 #loc_record_container #repo_details h3 {
-  font-size: 1rem !important;
+  font-size: 1.125rem !important;
 }
 
 #infinite-records-container .infinite-record-record[data-record-number="0"] .information {
@@ -2380,7 +2452,7 @@ input.btn.btn-primary[type="submit"] {
 }
 
 .record-type-badge.resource .fa-archive {
-    color: var(--primary-blue);
+    color: var(--primary-text);
 }
 
 #infinite-records-container .record-type-badge.resource .fa-archive::before,
@@ -2544,23 +2616,65 @@ input.btn.btn-primary[type="submit"] {
   font-size: 11px;
 }
 
-.row.mt-3 > .col-sm-9 {
-  flex: 0 0 100% !important;
-  max-width: 100% !important;
+@media (min-width: 768px) {
+  .row.mt-3 > .col-sm-9 {
+    flex: 0 0 75% !important;
+    max-width: 75% !important;
+    order: 0;
+  }
+
+  .row.mt-3 > #sidebar.col-sm-3.sidebar.sidebar-container {
+    flex: 0 0 25% !important;
+    max-width: 25% !important;
+    order: -1;
+    align-self: flex-start;
+    height: auto !important;
+    background-color: var(--bg-light-gray) !important;
+  }
+
+  .row.mt-3 > #sidebar.col-sm-3.sidebar.sidebar-container #facets {
+    margin-bottom: 0;
+  }
 }
 
-/* INFINITE ITEMS (COLLECTION ORGANIZATION TAB) */
+@media (max-width: 767.98px) {
+  .row.mt-3 > .col-sm-9,
+  .row.mt-3 > #sidebar.col-sm-3.sidebar.sidebar-container {
+    flex: 0 0 100% !important;
+    max-width: 100% !important;
+  }
+
+  .row.mt-3 > #sidebar.col-sm-3.sidebar.sidebar-container {
+    order: -1;
+  }
+
+  .row.mt-3 > .col-sm-9 {
+    order: 0;
+  }
+}
+
+/* ===== 10. CONTAINERS + AGENTS + OBJECTS ===== */
+/* Infinite Items (Collection Organization Tab) */
 #loc_record_container .infinite-item .pt-3 {
   padding-top: 0px !important;
 }
 
 #loc_record_container .infinite-item .date-label, 
-#loc_record_container .infinite-item .extent-label {
+#loc_record_container .infinite-item .extent-label,
+#loc_record_container .infinite-item .name-label {
   font-family: "Open Sans Bold", sans-serif; 
 }
 
 #loc_record_container .infinite-item .record-title {
   color: var(--primary-blue) !important;
+}
+
+#loc_record_container .infinite-item .name-entry-icon {
+  color: var(--primary-blue);
+}
+
+#loc_record_container .infinite-item .fa-file-image-o {
+  color: var(--primary-blue);
 }
 
 #loc_record_container .infinite-item-indent-2 {
@@ -2874,7 +2988,8 @@ input.btn.btn-primary[type="submit"] {
   padding-left: 15px !important; 
 }
 
-/* MOBILE VIEW */
+/* ===== 11. RESPONSIVE OVERRIDES ===== */
+/* Mobile View */
 @media (max-width: 767.98px) {
   /* HEADER */
   #header .d-flex.row {
@@ -3020,6 +3135,15 @@ input.btn.btn-primary[type="submit"] {
   }
 }
 
+/* ===== 12. TARGETED FIXES (AS TICKETS) ===== */
+/* Music title convention: render="nonproport" should not italicize */
+q.title.nonproport,
+span.title.nonproport,
+span.emph.render-nonproport,
+code.emph.render-nonproport {
+  font-style: normal !important;
+}
+
 /* AS-455: Styled Restriction and Offsite Banners */
 .restriction-banner {
   display: block;
@@ -3118,7 +3242,6 @@ input.btn.btn-primary[type="submit"] {
 
 #main-content.objects #sidebar h2 {
   margin-top: -10px !important;
-  padding-top: -10px !important;
 }
 
 #main-content.objects #sidebar .need-help-container {

@@ -5,7 +5,7 @@
 <div class="search pt-3" role="search" id="welcomePageSearch">
   <a name="search" id="search"></a>
   <% if show_header %>
-    <h<%= header_size %>><%=  t('actions.search_header') %></h<%= header_size %>>
+    <%= content_tag("h#{header_size}", t('actions.search_header')) %>
   <% end %>
   <% @search = Search.new unless defined?(@search) %>
   <%= form_tag(app_prefix("#{search_url}"), method: 'get', :id => 'advanced_search') do %>
@@ -86,7 +86,7 @@
     </div>
   <% end %>
 </div>
-<script type="text/javascript" >
+<script type="text/javascript">
   initialize_search();
 </script>
 

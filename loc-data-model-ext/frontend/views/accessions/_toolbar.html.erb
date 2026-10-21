@@ -62,6 +62,11 @@
             <% if user_can?('update_assessment_record') %>
               <li><%= link_to t('assessment._frontend.action.create_for_record'), {:controller => :assessments, :action => :new, :record_uri => @accession.uri}, :class => "dropdown-item" %></li>
             <% end %>
+            <% ASUtils.order_plugins(ASUtils.find_local_directories('frontend/views/accessions/_toolbar_other_dropdown.html.erb')).each do |layout| %>
+              <% if File.exist?(layout) %>
+                <%= render :template => PluginHelper.relative_plugin_view_path(layout) %>
+              <% end %>
+            <% end %>
           </ul>
         </div>
         <%# AS-526: Update permission check for accessions %>

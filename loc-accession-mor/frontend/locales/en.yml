@@ -1,0 +1,5 @@
+en:
+  accession:
+    _frontend:
+      actions:
+        download_mor: Download Memorandum of Receipt

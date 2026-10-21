@@ -21,6 +21,37 @@
         "items" => {
           "type" => "JSONModel(:subject) object",
         }
+      },
+      "agents" => {
+        "type" => "array",
+        "items" => {
+          "type" => "object",
+          "properties" => {
+            "role" => {
+              "type" => "string",
+              "dynamic_enum" => "linked_agent_role",
+              "default" => "creator",
+            },
+
+            # does LOC plan to use terms for linked agents?
+            # "terms" => {"type" => "array", "items" => {"type" => "JSONModel(:term) uri_or_object"}},
+
+            "relator" => {
+              "type" => "string",
+              "dynamic_enum" => "linked_agent_archival_record_relators"
+            },
+
+            "title" => {"type" => "string"},
+
+            "agent" => {"type" => ["JSONModel(:agent_corporate_entity) object",
+                                   "JSONModel(:agent_family) object",
+                                   "JSONModel(:agent_person) object",
+                                   "JSONModel(:agent_software) object"],
+                        "ifmissing" => "error",
+                       },
+            "is_primary" => {"type" => "boolean", "default" => false}
+          }
+        }
       }
     }
   }

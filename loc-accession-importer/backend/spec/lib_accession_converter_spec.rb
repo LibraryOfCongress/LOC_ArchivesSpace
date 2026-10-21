@@ -1,0 +1,238 @@
+require 'spec_helper'
+require 'converter_spec_helper'
+require 'csv'
+require_relative '../converters/accession_converter'
+
+describe 'Accession converter' do
+  let(:extent_headers) do
+    %w[
+      extent_1_portion
+      extent_1_number
+      extent_1_extent_type
+      extent_1_container_summary
+      extent_1_physical_details
+      extent_1_dimensions
+    ]
+  end
+
+  let(:external_document_headers) do
+    %w[
+      external_document_1_title
+      external_document_1_location
+      external_document_1_publish
+    ]
+  end
+
+  let(:subject_headers) do
+    %w[
+      subject_1_record_id
+      subject_1_source
+      subject_1_term
+      subject_1_term_type
+    ]
+  end
+
+  let(:instance_headers) do
+    %w[
+      instance_1_instance_type
+      instance_1_top_container_1_uri
+      instance_1_top_container_1_type
+      instance_1_top_container_1_indicator
+      instance_1_top_container_1_barcode
+      instance_1_top_container_1_container_profile_1_uri
+      instance_1_child_type
+      instance_1_child_indicator
+      instance_1_child_barcode
+      instance_1_grandchild_type
+      instance_1_grandchild_indicator
+    ]
+  end
+
+  let(:accession_id_headers) do
+    %w[
+      accession_id_1
+      accession_id_2
+      accession_id_3
+      accession_id_4
+    ]
+  end
+
+  let(:agent_headers) do
+    %w[
+      agent_1_record_id
+      agent_1_role
+      agent_1_relator
+      agent_1_agent_type
+      agent_1_agent_contact_1_address_1
+      agent_1_agent_contact_1_address_2
+      agent_1_agent_contact_1_address_3
+      agent_1_agent_contact_1_city
+      agent_1_agent_contact_1_country
+      agent_1_agent_contact_1_email
+      agent_1_agent_contact_1_fax_1_number
+      agent_1_agent_contact_1_name
+      agent_1_agent_contact_1_post_code
+      agent_1_agent_contact_1_region
+      agent_1_agent_contact_1_salutation
+      agent_1_agent_contact_1_telephone_1_number
+      agent_1_agent_contact_1_telephone_1_ext
+      agent_1_agent_name_1_authority_id
+      agent_1_agent_name_1_dates
+      agent_1_agent_name_1_fuller_form
+      agent_1_agent_name_1_name_order
+      agent_1_agent_name_1_number
+      agent_1_agent_name_1_prefix
+      agent_1_agent_name_1_title
+      agent_1_agent_name_1_primary_name
+      agent_1_agent_name_1_qualifier
+      agent_1_agent_name_1_rest_of_name
+      agent_1_agent_name_1_rules
+      agent_1_agent_name_1_sort_name
+      agent_1_agent_name_1_source
+      agent_1_agent_name_1_subordinate_name_1
+      agent_1_agent_name_1_subordinate_name_2
+      agent_1_agent_name_1_suffix
+      agent_1_note_1_content
+      agent_1_note_1_citation
+    ]
+  end
+
+  def my_converter
+    AccessionConverter
+  end
+
+  context 'when all accessions provided in the CSV are valid' do
+    let(:converted_entries) do
+      convert(csv_file)
+    end
+
+    let(:csv_file) do
+      File.expand_path("../../backend/spec/examples/aspace_accession_import_template.csv", File.dirname(__FILE__))
+    end
+
+    let(:converted_accessions) do
+      converted_entries.select do |entry|
+        entry['jsonmodel_type'] == 'accession'
+      end
+    end
+
+    let(:converted_agents) do
+      converted_entries.select do |entry|
+        entry['jsonmodel_type'].include?('agent_')
+      end
+    end
+
+    let(:converted_subjects) do
+      converted_entries.select do |entry|
+        entry['jsonmodel_type'] == 'subject'
+      end
+    end
+
+    let(:converted_events) do
+      converted_entries.select do |entry|
+        entry['jsonmodel_type'] == 'event'
+      end
+    end
+
+    let(:converted_dates) do
+      converted_dates = []
+
+      converted_accessions.each do |accession|
+        converted_dates = converted_dates + accession['dates']
+      end
+
+      converted_dates
+    end
+
+    it "successfully parses and converts records from the CSV including up to 3 agent contact records per agent" do
+      expect(converted_accessions.count).to eq(10)
+      expect(converted_agents.count).to eq(5)
+      expect(converted_accessions.first).to include(
+        'id_0' => 'UD5V1',
+        'id_1' => '3EO74',
+        'id_2' => 'SX896',
+        'id_3' => '4E26P',
+      )
+      telephones = converted_agents.first['agent_contacts'].map { |c| c['telephones'] }.flatten
+      expect(telephones.count).to eq(6)
+      expect(telephones[0]['number_type']).to eq('fax')
+      expect(telephones[0]['number']).to eq('999-444-4444')
+      expect(telephones[1]['number_type']).to eq('home')
+      expect(telephones[1]['ext']).to eq('247')
+
+      expect(converted_agents.first['agent_contacts'].first).to include(
+        'address_1' => '123 Fake St.',
+        'address_2' => 'c/o Max Power',
+        'address_3' => 'Apt 213',
+        'city' => 'Springfield',
+        'country' => 'USA',
+        'email' => 'fake@fake.com',
+        'name' => 'HOME',
+        'post_code' => '74120',
+        'region' => 'Central America',
+        'salutation' => 'Dr',
+      )
+      expect(converted_agents.first['agent_contacts'][1]).to include(
+        'address_1' => '456 Fake St.',
+        'address_2' => 'c/o Max Power',
+        'address_3' => 'Apt 213',
+        'city' => 'Springfield',
+        'country' => 'USA',
+        'email' => 'fake@fake.com',
+        'name' => 'HOME',
+        'post_code' => '74120',
+        'region' => 'Central America',
+        'salutation' => 'Dr',
+      )
+      expect(converted_agents.first['agent_contacts'][2]).to include(
+        'address_1' => '789 Fake St.',
+        'address_2' => 'c/o Max Power',
+        'address_3' => 'Apt 213',
+        'city' => 'Springfield',
+        'country' => 'USA',
+        'email' => 'fake@fake.com',
+        'name' => 'HOME',
+        'post_code' => '74120',
+        'region' => 'Central America',
+        'salutation' => 'Dr',
+      )
+      expect(converted_agents.first['names'].first).to include(
+        'authority_id' => 'Y12LR',
+        'dates' => 'UEQ10',
+        'fuller_form' => 'UX092',
+        'name_order' => 'direct',
+        'number' => '3',
+        'prefix' => 'VBOJT',
+        'primary_name' => 'PE953',
+        'qualifier' => 'The Lesser',
+        'rest_of_name' => '57DDD',
+        'rules' => 'ciderhouse',
+        'sort_name' => 'Jimmy',
+        'sort_name_auto_generate' => false,
+        'source' => 'local',
+        'suffix' => 'T325H',
+      )
+      expect(converted_agents.first['notes'].first['subnotes']).to contain_exactly(
+        include('jsonmodel_type' => 'note_text', 'content' => 'W1FNY'),
+        include('jsonmodel_type' => 'note_citation', 'content' => ['IUP88']),
+      )
+
+      expect(converted_subjects.count).to eq(8)
+
+      expect(converted_dates.count).to eq(2)
+
+      expect(converted_events.count).to eq(26)
+
+      converted_dates = converted_events.map { |e| e['date'] }.compact
+      expect(converted_dates.count).to eq(26)
+      expect(converted_dates.first['expression']).to eq('2001-01-22')
+
+      notes = converted_events.map { |e| e['outcome_note'] }.compact
+      expect(notes.count).to eq(6)
+      expect(notes.last).to eq('TFY7B')
+
+      notes = converted_events.map { |e| e['outcome_note'] }.compact
+      expect(notes).not_to include('7YNN5')
+    end
+  end
+end

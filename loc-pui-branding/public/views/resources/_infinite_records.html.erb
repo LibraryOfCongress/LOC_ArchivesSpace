@@ -8,9 +8,9 @@
   <div class="root">
     <% @ordered_records.each_slice(records_waypoint_size).each_with_index do |refs, i| %>
       <div
-	class="waypoint"
-	data-waypoint-number="<%= i %>"
-	data-uris="<%= refs.map {|r| r['ref']}.join(';') %>"
+  class="waypoint"
+  data-waypoint-number="<%= i %>"
+  data-uris="<%= refs.map {|r| r['ref']}.join(';') %>"
       ></div>
     <% end %>
   </div>

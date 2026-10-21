@@ -10,7 +10,7 @@
       <dt><%= process_mixed_content(item['place']).html_safe %></dt>
     <% end %>
     <% item['events'].each do | event | %>
-      <dd><%=  process_mixed_content(event).html_safe %></dd>
+      <dd><%= process_mixed_content(event).html_safe %></dd>
     <% end %>
   <% end %>
 </dl>

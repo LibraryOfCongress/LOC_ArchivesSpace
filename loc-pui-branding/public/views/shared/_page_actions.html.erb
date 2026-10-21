@@ -1,4 +1,4 @@
-<div title="<%= t('page_actions')%>" class="d-flex justify-content-end">
+<div title="<%= t('page_actions') %>" class="d-flex justify-content-end">
 
   <% if record.respond_to?(:cite) %>
     <div class="large-badge text-center resource p-1">
@@ -16,10 +16,10 @@
   <% if ['resource', 'archival_object'].include?(record.primary_type) %>
     <div class="large-badge text-center resource p-1">
       <%= form_tag(app_prefix("/repositories/#{params[:rid]}/resources/#{params[:id]}/pdf"), method: 'post', id:'print_form', target: "_blank") do %>
-	<button id="print_button" class="btn btn-default page_action print">
-	    <i class="fa-regular fa-file"></i>
-	    <span class="action-text">Download PDF</span>
-	</button>
+  <button id="print_button" class="btn btn-default page_action print">
+      <i class="fa-regular fa-file"></i>
+      <span class="action-text">Download PDF</span>
+  </button>
       <% end %>
     </div>
   <% end %>

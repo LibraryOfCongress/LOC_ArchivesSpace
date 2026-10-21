@@ -16,7 +16,7 @@
 
   <a href="<%= app_prefix("#{@page_search}&filter_fields[]=#{filter_field}&filter_values[]=#{CGI.escape(raw_val)}") %>"
      rel="nofollow"
-     title="<%= t('search_results.filter_by')%> '<%= strip_mixed_content(facet.label) %>'"
+     title="<%= t('search_results.filter_by') %> '<%= strip_mixed_content(facet.label) %>'"
      aria-label="<%= strip_mixed_content(facet.label) %>, <%= facet.count %> <%= t('search_results.results', default: 'results') %>">
     <%= facet.label.html_safe %>
   </a>

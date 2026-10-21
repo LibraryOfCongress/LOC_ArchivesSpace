@@ -257,7 +257,7 @@
         <% end %>
       </section>
 
-      <section class="subrecord-form" id="<%= form.id_for('subnotes')%>">
+      <section class="subrecord-form" id="<%= form.id_for('subnotes') %>">
         <h4 class="subrecord-form-heading d-flex align-items-center">
           <%= t("note_multipart.sub_notes") %>
           <% if not form.readonly? %>
@@ -314,7 +314,7 @@
       <%= form.label_and_textfield("label") %>
       <%= form.label_and_boolean("publish", {}, user_prefs["publish"]) %>
 
-      <section class="subrecord-form" id="<%= form.id_for('subnotes')%>">
+      <section class="subrecord-form" id="<%= form.id_for('subnotes') %>">
         <h4 class="subrecord-form-heading d-flex align-items-center">
           <%= t("note_multipart.sub_notes") %>
           <% if not form.readonly? %>
@@ -370,7 +370,7 @@
       <%= form.label_and_textfield("label") %>
       <%= form.label_and_boolean("publish", {}, user_prefs["publish"]) %>
 
-      <section class="subrecord-form" id="<%= form.id_for('subnotes')%>">
+      <section class="subrecord-form" id="<%= form.id_for('subnotes') %>">
         <h4 class="subrecord-form-heading d-flex align-items-center">
           <%= t("note_multipart.sub_notes") %>
           <% if not form.readonly? %>
@@ -425,7 +425,7 @@
       <%= form.label_and_textfield("label") %>
       <%= form.label_and_boolean("publish", {}, user_prefs["publish"]) %>
 
-      <section class="subrecord-form" id="<%= form.id_for('subnotes')%>">
+      <section class="subrecord-form" id="<%= form.id_for('subnotes') %>">
         <h4 class="subrecord-form-heading d-flex align-items-center">
           <%= t("note_multipart.sub_notes") %>
           <% if not form.readonly? %>
@@ -496,7 +496,7 @@
       <%= form.label_and_textfield("label") %>
       <%= form.label_and_boolean("publish", {}, user_prefs["publish"]) %>
 
-      <section class="subrecord-form" id="<%= form.id_for('subnotes')%>">
+      <section class="subrecord-form" id="<%= form.id_for('subnotes') %>">
         <h4 class="subrecord-form-heading d-flex align-items-center">
           <%= t("note_multipart.sub_notes") %>
           <% if not form.readonly? %>
@@ -551,7 +551,7 @@
       <%= form.label_and_textfield("label") %>
       <%= form.label_and_boolean("publish", {}, user_prefs["publish"]) %>
 
-      <section class="subrecord-form" id="<%= form.id_for('subnotes')%>">
+      <section class="subrecord-form" id="<%= form.id_for('subnotes') %>">
         <h4 class="subrecord-form-heading d-flex align-items-center">
           <%= t("note_multipart.sub_notes") %>
           <% if not form.readonly? %>
@@ -581,9 +581,9 @@
                 "show" => "Not set", 
                 "title" => "Not set",
                 "type" => "Not set" } %>
-  <% else %>            
+  <% else %>
     <% empty = {} %>
-  <% end %>            
+  <% end %>
 
   <% xlink_form.push "xlink", xlink_form["xlink"] || empty do | xlink_form | %>
     <%= xlink_form.label_and_textfield "actuate" %>
@@ -636,7 +636,7 @@
 
 <% define_template "note_outline_string" do |form, item| %>
   <% placeholder = t("note._frontend.note_outline.placeholder") %>
-  <div class="subrecord-form-inline"><%= form.textfield(nil, item, :placeholder => placeholder) %></div> 
+  <div class="subrecord-form-inline"><%= form.textfield(nil, item, :placeholder => placeholder) %></div>
 <% end %>
 
 <% define_template "note_outline_level" do |form, level| %>
@@ -666,7 +666,7 @@
 
         <% if count == 0 %>
           <% empty = t('note._frontend.note_outline.empty_level') %>
-          <span class='note-outline-empty-level'><%= empty %></span>
+          <span class="note-outline-empty-level"><%= empty %></span>
         <% end %>
       </div>
     </section>
@@ -835,7 +835,7 @@
 
       <% form.emit_template("content_items", :required => form.required?('content')) %>
 
-      <hr/>
+      <hr>
 
       <div class="form-group">
         <label class="control-label"><%= t("note_bibliography.items") %></label>

@@ -58,9 +58,9 @@ end
     </div>
 
     <h1>
-      <a class="record-title" href="<%= app_prefix(url) %>">
+      <span class="record-title">
         <%== result.display_string %>
-      </a>
+      </span>
     </h1>
 
     <div class="badge-and-identifier">
@@ -91,20 +91,20 @@ end
 
     <h3>
       <% if props.fetch(:full, false) %>
-	<span class="record-title">
-	  <%== props.fetch(:infinite_item, false) ? result.parse_full_title(true) : result.parsed_display_string %>
-	</span>
+  <span class="record-title">
+    <%== props.fetch(:infinite_item, false) ? result.parse_full_title(true) : result.parsed_display_string %>
+  </span>
       <% else %>
-	<a class="record-title" href="<%= app_prefix(url) %>">
-	  <%== props.fetch(:infinite_item, false) ? result.parse_full_title(true) : result.parsed_display_string %>
-	</a>
+  <a class="record-title" href="<%= app_prefix(url) %>">
+    <%== props.fetch(:infinite_item, false) ? result.parse_full_title(true) : result.parsed_display_string %>
+  </a>
       <% end %>
     </h3>
 
     <% comp_id = display_component_id(result, props.fetch(:infinite_item, false)) %>
     <% unless comp_id.blank? %>
       <div class="identifier">
-	<span class="id-label"><%= t('search_sorting.identifier') %>:</span>&nbsp;<span class="component"><%= comp_id %></span>
+  <span class="id-label"><%= t('search_sorting.identifier') %>:</span>&nbsp;<span class="component"><%= comp_id %></span>
       </div>
     <% end %>
 

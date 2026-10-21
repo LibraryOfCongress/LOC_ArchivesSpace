@@ -36,9 +36,9 @@
   <div class="row">
     <% unless @results.blank? || (@results.is_a?(Hash) && @results['total_hits'] == 0) || @facets.blank? %>
       <div
-	id="sidebar"
-	class="h-max col-12 col-lg-3 sidebar sidebar-container resizable-sidebar resizable-sidebar-left"
-	data-sidebar-position="left">
+  id="sidebar"
+  class="h-max col-12 col-lg-3 sidebar sidebar-container resizable-sidebar resizable-sidebar-left"
+  data-sidebar-position="left">
         <%= render partial: 'shared/facets' %>
       </div>
     <% end %>
@@ -46,7 +46,7 @@
     <div class="col-12 col-lg-9 px-3 resizable-content-pane">
       <div class="staff-hidden d-none">
         <% if @result['json']['restricted'] %>
-          <p><h4 class='restricted'><%= I18n.t('top_container.restricted') %></h4></p>
+          <p><h4 class="restricted"><%= I18n.t('top_container.restricted') %></h4></p>
         <% end %>
       </div>
 
@@ -98,7 +98,7 @@
           </div>
         <% end %>
 
-        <%= render partial: 'shared/pagination', locals: {:pager  => @pager}  %>
+        <%= render partial: 'shared/pagination', locals: {:pager  => @pager} %>
       <% end %>
     </div>
   </div>

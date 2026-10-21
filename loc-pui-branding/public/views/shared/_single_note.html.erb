@@ -5,10 +5,10 @@
    heading_text = note_struct['label'].presence || note_struct['type']
 %>
 
-<% # Display the note if there's either top-level text or subnotes %>
+<%# Display the note if there's either top-level text or subnotes %>
 <% if note_struct['note_text'].present? || note_struct['subnotes'].present? %>
   <div class="<%= type %> single_note">
-    
+
     <% unless (defined?(notitle) && notitle) || heading_text.blank? %>
       <<%= heading_size %>><%= heading_text.html_safe %></<%= heading_size %>>
     <% end %>
@@ -21,7 +21,7 @@
           <% elsif subnote['_title'] && subnote['_title'].to_s.strip != heading_text.to_s.strip %>
             <<%= sub_heading_size %>><%= subnote['_title'].html_safe %></<%= sub_heading_size %>>
           <% elsif subnote['_inline_label'] %>
-            <span class='inline-label'><%= subnote['_inline_label'] %></span>
+            <span class="inline-label"><%= subnote['_inline_label'] %></span>
           <% end %>
 
           <%= render partial: 'shared/note_content',

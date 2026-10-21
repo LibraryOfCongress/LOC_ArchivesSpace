@@ -152,84 +152,25 @@ class FindingAidPDF
   def has_children = @ordered_records.entries.length > 1
 
   def source_file(ticker)
-    begin
-      # We'll use the original controller so we can find and render the PDF
-      # partials, but just for its ERB rendering.
-      start_time = Time.now
 
-      @repo_code = @resource.repository_information.fetch('top').fetch('repo_code')
-      # .length == 1 would be just the resource itself.
+    # We'll use the original controller so we can find and render the PDF
+    # partials, but just for its ERB rendering.
+    start_time = Time.now
+
+    @repo_code = @resource.repository_information.fetch('top').fetch('repo_code')
+    # .length == 1 would be just the resource itself.
 
 
-      out_html = Tempfile.new
+    out_html = Tempfile.new
 
-      # Use a NokogiriPushParser-based
-      writer = Nokogiri::XML::SAX::PushParser.new(XMLCleaner.new(out_html))
-      record = resource = @resource
-      renderer = FindingAidRenderer.new(self)
-      rendered = renderer.render(ticker).gsub("&amp;", "___AMPERSAND___").gsub("&", "___AMPERSAND___").gsub("___AMPERSAND___", "&amp;")
-      writer.write(rendered)
-      out_html.close
-      out_html
-    rescue => e
-      out_html = Tempfile.new
-
-      writer = Nokogiri::XML::SAX::PushParser.new(XMLCleaner.new(out_html))
-
-      location = case e.class.to_s
-                 when "PDFRenderErrorHeader"
-                   I18n.t('pdf_error.location.location_header')
-                 when "PDFRenderErrorTitlePage"
-                   I18n.t('pdf_error.location.location_title_page')
-                 when "PDFRenderErrorTOC"
-                   I18n.t('pdf_error.location.location_toc')
-                 when "PDFRenderErrorResource"
-                   I18n.t('pdf_error.location.location_resource')
-                 when "PDFRenderErrorArchivalObject"
-                   I18n.t('pdf_error.location.location_archival_object')
-                 when "PDFRenderErrorFooter"
-                   I18n.t('pdf_error.location.location_footer')
-                 else
-                   nil
-                 end
-
-      # nil means some other error occured
-      if location == nil
-        message    = e.message
-        orig_class = e.class.to_s
-      else
-        orig_class, message = e.message.split(';')
-      end
-
-      error_html = ""
-      error_html += "<body>"
-      error_html += "<h1>#{I18n.t('pdf_error.title')}</h1>"
-      error_html += "<p>#{I18n.t('pdf_error.description')}</p>"
-
-      unless location == nil
-        error_html += "<p><b>#{I18n.t('pdf_error.headings.location')}</b></p>"
-        error_html += "<p>#{location}</p>"
-      end
-
-      error_html += "<p><b>#{I18n.t('pdf_error.headings.message')}</b></p>"
-      error_html += "<p>#{message}</p>"
-
-      error_html += "<p><b>#{I18n.t('pdf_error.headings.type')}</b></p>"
-      error_html += "<p>#{orig_class}</p>"
-
-      if orig_class == "Nokogiri::XML::SyntaxError"
-        error_html += "<p><b>#{I18n.t('pdf_error.headings.additional_info')}</b></p>"
-        error_html += "<p>#{I18n.t('pdf_error.additional_info.invalid_markup')}</p>"
-      end
-
-      error_html += "</body>"
-
-      writer.write(error_html)
-
-      out_html.close
-
-      out_html
-    end
+    # Use a NokogiriPushParser-based
+    writer = Nokogiri::XML::SAX::PushParser.new(XMLCleaner.new(out_html))
+    record = resource = @resource
+    renderer = FindingAidRenderer.new(self)
+    rendered = renderer.render(ticker).gsub("&amp;", "___AMPERSAND___").gsub("&", "___AMPERSAND___").gsub("___AMPERSAND___", "&amp;")
+    writer.write(rendered)
+    out_html.close
+    out_html
   end
 
   def generate(ticker)
@@ -318,10 +259,12 @@ class FindingAidPDF
       unprocessed_record_list = entry_set.map {|entry|
         id = JSONModel(:archival_object).id_for(entry.uri)
         json = ArchivalObject.to_jsonmodel(id)
-        [PDF::ArchivalObject.new({"json" => URIResolver.resolve_references(
-                                    ArchivalObject.to_jsonmodel(id),
-                                    ['top_container', 'digital_object']
-                                  )}), entry]
+        ao_record = PDF::ArchivalObject.new({"json" => URIResolver.resolve_references(
+                                               ArchivalObject.to_jsonmodel(id),
+                                               ['top_container', 'digital_object']
+                                             )},
+                                            {include_unpublished: @include_unpublished})
+        [ao_record, entry]
       }
 
       # tuple looks like [ArchivalObject, Entry]

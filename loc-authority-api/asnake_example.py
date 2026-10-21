@@ -7,11 +7,6 @@ client = ASnakeClient(baseurl="http://localhost:4567",
 client.authorize()
 
 response = client.post
-repos = client.get("repositories").json()
-
-for r in repos:
-    print(r.get("uri"))
-# do what thou wilt with some repos
 
 subject_1 = {"vocabulary": "/vocabularies/1", "source": "lcgft",
              "terms": [{"term": "Musicals", "vocabulary": "/vocabularies/1", "term_type": "genre_form"}],
@@ -21,13 +16,14 @@ subject_2 = {"vocabulary": "/vocabularies/1", "source": "lcgft",
              "terms": [{"term": "Operas", "vocabulary": "/vocabularies/1", "term_type": "genre_form"}],
              "jsonmodel_type": "subject"}
 
+agent_1 = {"names": [{"primary_name": "Steve Jobs", "name_order": "direct"}], "jsonmodel_type": "agent_person"}
 
 request = {
     "jsonmodel_type": "managed_authorities_request",
     "resource": {"ref": "/repositories/2/resources/24"},
-    "subjects": [subject_1]
+    "subjects": [subject_1, subject_2],
+    "agents": [{"role": "creator", "agent": agent_1 }]
 }
 
 res = client.post("/managed_authorities", json=request)
 print(res)
-

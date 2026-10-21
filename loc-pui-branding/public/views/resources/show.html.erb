@@ -12,7 +12,7 @@
         <%= render partial: 'shared/page_actions', locals: {:record => @result, :title =>  @result.display_string, :url => request.fullpath, :cite => @result.cite } %>
       </div>
     </div>
-    
+
     <% 
       has_restrictions = @result.json['restrictions']
       has_spatial = @result.json['spatial_restrictions']
@@ -56,7 +56,7 @@
         record: @result,
         n_digital_objects: @n_digital_objects
       } %>
- 
+
     <%= render partial: 'shared/record_innards', locals: { calling_partial: 'show' } %>
   </div>
 </div>

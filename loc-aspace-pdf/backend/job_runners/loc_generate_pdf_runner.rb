@@ -7,6 +7,8 @@ class LocGeneratePdfRunner < JobRunner
     register_for_job_type('print_to_pdf_job', allow_reregister: true)
   end
 
+  class GeneratePdfException < StandardError; end
+
   def run
     ticker = Ticker.new(@job)
     begin
@@ -18,6 +20,9 @@ class LocGeneratePdfRunner < JobRunner
         resource = Resource.get_or_die(resource_id)
         resource_jsonmodel = Resource.to_jsonmodel(resource)
         ead_id = resource_jsonmodel['ead_id']
+        if ead_id.nil?
+          raise GeneratePdfException.new("Resource does not have an ead_id")
+        end
         sub_dir = ead_id[0..1]
         raise "Error parsing ead_id and subdirectory for #{resource_id}" unless \
           sub_dir =~ /[a-z]{2}/

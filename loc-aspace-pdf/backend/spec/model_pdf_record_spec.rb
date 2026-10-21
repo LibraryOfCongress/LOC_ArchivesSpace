@@ -170,4 +170,22 @@ describe 'PDF Record Model' do
     expect(record.notes.values.flatten.map {|n| n['subnotes'] }.flatten.length).to eq 3
   end
 
+  it "can print unpublished notes at the archival object level" do
+    resource = create(:json_resource)
+    create(:json_archival_object,
+           resource: {ref: resource.uri},
+           publish: true,
+           title: "Published",
+           notes: [
+             build(:json_note_multipart,
+                   type: "otherfindaid",
+                   publish: false)])
+
+    pdf = FindingAidPDF.new($repo_id, resource.id, include_unpublished: true)
+    record = pdf.instance_variable_get(:@resource)
+    aos = []
+    pdf.each_ao {|ao| aos << ao}
+    expect(aos[0].notes).to have_key('otherfindaid')
+    expect(aos[0].notes['otherfindaid'].size).to eq 1
+  end
 end
