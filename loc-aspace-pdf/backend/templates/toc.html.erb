@@ -1,0 +1,203 @@
+<div class="toc-page">
+  <a id="toc"></a>
+  <h2><%= I18n.t('pdf_reports.table_of_contents') %></h2>
+
+  <ul class="toc">
+    <li><span class="toc-entry"><a href="#summary-information"><%= I18n.t('pdf_reports.summary_information') %></a></span><span class="toc-page"><a href="#summary-information"></a></span>
+    </li>
+
+    <% @resource.notes.each do |note_type, note| %>
+    <% next unless ['physdesc'].include?(note_type) %>
+    <li><span class="toc-entry"><a href="#administrative-information"><%= I18n.t("enumerations._note_types.#{note_type}") %></a></span><span class="toc-page"><a href="#administrative-information"></a></span></li>
+    <% end %>
+
+    <% unless catalog_record_note.nil? %>
+    <li>
+      <span class="toc-entry">
+      <a href="#catalog-record-note">
+  <%= catalog_record_note['label'] %>
+      </a>
+      </span>
+      <span class="toc-page"><a href="#catalog-record-note"></a></span>
+    </li>
+    <% end %>
+
+    <% unless @resource.notes['bioghist'].nil? %>
+    <li>
+      <span class="toc-entry">
+      <a href="#note-bioghist">
+  <% labels = [] %>
+  <% @resource.notes['bioghist'].each do |n| %>
+  <% if n['label'] %>
+  <% labels << n['label'] %>
+  <% else %>
+  <% labels <<  I18n.t("enumerations._note_types.bioghist") %>
+  <% end %>
+  <% end %>
+  <%= process_mixed_content(labels.uniq.join(", ")) %>
+      </a>
+      </span>
+      <span class="toc-page"><a href="#note-bioghist"></a></span>
+    </li>
+    <% end %>
+
+    <% unless @resource.notes['scopecontent'].nil? %>
+    <li>
+      <span class="toc-entry">
+      <a href="#note-scopecontent">
+  <% labels = [] %>
+  <% @resource.notes['scopecontent'].each do |n| %>
+  <% if n['label'] %>
+  <% labels << n['label'] %>
+  <% else %>
+  <% labels <<  I18n.t("enumerations._note_types.scopecontent") %>
+  <% end %>
+  <% end %>
+  <%= process_mixed_content(labels.uniq.join(", ")) %>
+      </a>
+      </span>
+      <span class="toc-page"><a href="#note-scopecontent"></a></span>
+    </li>
+    <% end %>
+
+    <% unless @resource.notes['arrangement'].nil? %>
+    <li>
+      <span class="toc-entry">
+      <a href="#note-arrangement">
+  <% labels = [] %>
+  <% @resource.notes['arrangement'].each do |n| %>
+      <% if n['label'] %>
+          <% labels << n['label'] %>
+      <% else %>
+          <% labels <<  I18n.t("enumerations._note_types.arrangement") %>
+      <% end %>
+    <% end %>
+        <%= process_mixed_content(labels.uniq.join(", ")) %>
+      </a>
+      </span>
+      <span class="toc-page"><a href="#note-arrangement"></a></span>
+    </li>
+    <% end %>
+
+    <li>
+      <span class="toc-entry">
+  <a href="#administrative-information"><%= I18n.t('pdf_reports.administrative_information') %></a>
+      </span>
+      <span class="toc-page"><a href="#administrative-information"></a></span>
+      <ul>
+        <li>
+          <span class="toc-entry">
+            <a href="#publication-statement"><%= I18n.t('pdf_reports.publication_statement') %></a>
+          </span>
+          <span class="toc-page"><a href="#publication-statement"></a></span>
+        </li>
+        <% if @resource.finding_aid['revision'].length > 0 %>
+        <li>
+          <span class="toc-entry">
+            <a href="#revision-statement"><%= I18n.t('pdf_reports.revision_statement') %></a>
+          </span>
+          <span class="toc-page"><a href="#revision-statement"></a></span>
+        </li>
+        <% end %>
+        <% administrative_information_notes.each do |note_type, _| %>
+        <li>
+          <span class="toc-entry">
+            <a href="#administrative-information-<%= note_type %>"><%= I18n.t("enumerations._note_types.#{note_type}", default: note_type) %></a>
+          </span>
+          <span class="toc-page"><a href="#administrative-information-<%= note_type %>"></a></span>
+        </li>
+        <% end %>
+      </ul>
+    </li>
+
+    <% unless @resource.notes['relatedmaterial'].nil? %>
+    <li>
+      <span class="toc-entry">
+      <a href="#note-relatedmaterial">
+        <% labels = [] %>
+
+    <% @resource.notes['relatedmaterial'].each do |n| %>
+      <% if n['label'] %>
+          <% labels << n['label'] %>
+      <% else %>
+          <% labels <<  I18n.t("enumerations._note_types.relatedmaterial") %>
+      <% end %>
+    <% end %>
+        <%= process_mixed_content(labels.uniq.join(", ")) %>
+      </a>
+      </span>
+      <span class="toc-page"><a href="#note-relatedmaterial"></a></span>
+    </li>
+    <% end %>
+
+    <% unless @resource.subjects.empty? %>
+    <li>
+      <span class="toc-entry">
+        <a href="#controlled-access-headings"><%= I18n.t('pdf_reports.controlled_access_headings') %></a>
+      </span>
+      <span class="toc-page"><a href="#controlled-access-headings"></a></span>
+    </li>
+    <% end %>
+
+    <% unless @resource.notes['note_bibliography'].nil? %>
+    <li>
+      <span class="toc-entry">
+        <a href="#note-note_bibliography">
+          <% labels = [] %>
+          <% @resource.notes['note_bibliography'].each do |n| %>
+            <% if n['label'] %>
+              <% labels << n['label'] %>
+            <% else %>
+              <% labels <<  I18n.t("enumerations._note_types.note_bibliography") %>
+            <% end %>
+          <% end %>
+          <%= process_mixed_content(labels.uniq.join(", ")) %>
+        </a>
+      </span>
+      <span class="toc-page"><a href="#note-note_bibliography"></a></span>
+    </li>
+    <% end %>
+
+    <% if has_children %>
+    <li>
+      <span class="toc-entry">
+        <a href="#collection-inventory"><%= I18n.t('pdf_reports.collection_inventory') %></a>
+      </span>
+      <span class="toc-page"><a href="#collection-inventory"></a></span>
+      <%#
+        Nest depth-2 AOs (subseries/subgrp/subfonds) under their preceding
+        depth-1 AO (series/recordgrp/collection) using a simple stack of
+        currently open <li>/<ul> pairs. Produces a proper hierarchical TOC
+        in place of the previous flat ul with level-N padding classes.
+      %>
+      <%
+        ao_entries = ordered_aos.to_a
+        open_depths = []
+        ao_html = "<ul>"
+        ao_entries.each_with_index do |entry, i|
+          next_entry = ao_entries[i + 1]
+          has_child = next_entry && next_entry.depth > entry.depth
+          while open_depths.last && open_depths.last >= entry.depth
+            open_depths.pop
+            ao_html << "</ul></li>"
+          end
+          # ANW-258: strip dates from toc items to match Staff PDF
+          title_no_date = process_mixed_content(entry.display_string.split(',').first.to_s)
+          li_content = %Q(<span class="toc-entry"><a href="##{entry.uri}">#{title_no_date}</a></span><span class="toc-page"><a href="##{entry.uri}"></a></span>)
+          if has_child
+            ao_html << "<li>#{li_content}<ul>"
+            open_depths.push(entry.depth)
+          else
+            ao_html << "<li>#{li_content}</li>"
+          end
+        end
+        while open_depths.pop
+          ao_html << "</ul></li>"
+        end
+        ao_html << "</ul>"
+      %>
+      <%= ao_html %>
+    </li>
+    <% end %>
+  </ul>
+</div>

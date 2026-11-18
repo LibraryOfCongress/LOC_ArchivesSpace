@@ -1,0 +1,79 @@
+<bookmarks>
+  <bookmark name="<%= I18n.t('pdf_reports.table_of_contents') %>" href="#toc"/>
+
+  <bookmark name="<%= I18n.t('pdf_reports.summary_information') %>" href="#summary-information"/>
+
+  <% unless catalog_record_note.nil? %>
+  <bookmark name="<%= catalog_record_note['label'] %>" href="#catalog-record-note"/>
+  <% end %>
+
+  <% unless @resource.notes['bioghist'].nil? %>
+  <% bioghist_labels = @resource.notes['bioghist'].map { |n| n['label'] || I18n.t('enumerations._note_types.bioghist') }.uniq %>
+  <bookmark name="<%= strip_mixed_content(bioghist_labels.join(', ')) %>" href="#note-bioghist"/>
+  <% end %>
+
+  <% unless @resource.notes['scopecontent'].nil? %>
+  <% scope_labels = @resource.notes['scopecontent'].map { |n| n['label'] || I18n.t('enumerations._note_types.scopecontent') }.uniq %>
+  <bookmark name="<%= strip_mixed_content(scope_labels.join(', ')) %>" href="#note-scopecontent"/>
+  <% end %>
+
+  <% unless @resource.notes['arrangement'].nil? %>
+  <% arr_labels = @resource.notes['arrangement'].map { |n| n['label'] || I18n.t('enumerations._note_types.arrangement') }.uniq %>
+  <bookmark name="<%= strip_mixed_content(arr_labels.join(', ')) %>" href="#note-arrangement"/>
+  <% end %>
+
+  <bookmark name="<%= I18n.t('pdf_reports.administrative_information') %>" href="#administrative-information">
+    <bookmark name="<%= I18n.t('pdf_reports.publication_statement') %>" href="#publication-statement"/>
+    <% if @resource.finding_aid['revision'].length > 0 %>
+    <bookmark name="<%= I18n.t('pdf_reports.revision_statement') %>" href="#revision-statement"/>
+    <% end %>
+    <% administrative_information_notes.each do |note_type, notes| %>
+    <% admin_labels = Array(notes).map { |n| n['label'].presence || I18n.t("enumerations._note_types.#{note_type}", default: note_type) }.uniq %>
+    <bookmark name="<%= strip_mixed_content(admin_labels.join(', ')) %>" href="#administrative-information-<%= note_type %>"/>
+    <% end %>
+  </bookmark>
+
+  <% unless @resource.notes['relatedmaterial'].nil? %>
+  <% rel_labels = @resource.notes['relatedmaterial'].map { |n| n['label'] || I18n.t('enumerations._note_types.relatedmaterial') }.uniq %>
+  <bookmark name="<%= strip_mixed_content(rel_labels.join(', ')) %>" href="#note-relatedmaterial"/>
+  <% end %>
+
+  <% unless @resource.subjects.empty? %>
+  <bookmark name="<%= I18n.t('pdf_reports.controlled_access_headings') %>" href="#controlled-access-headings"/>
+  <% end %>
+
+  <% unless @resource.notes['note_bibliography'].nil? %>
+  <% bib_labels = @resource.notes['note_bibliography'].map { |n| n['label'] || I18n.t('enumerations._note_types.note_bibliography') }.uniq %>
+  <bookmark name="<%= strip_mixed_content(bib_labels.join(', ')) %>" href="#note-note_bibliography"/>
+  <% end %>
+
+  <% if has_children %>
+  <bookmark name="<%= I18n.t('pdf_reports.collection_inventory') %>" href="#collection-inventory">
+    <%# Nest depth 2 (subseries/subgrp/subfonds) under depth 1 (series/recordgrp/collection). %>
+    <%
+      ao_entries = ordered_aos.to_a
+      open_depths = []
+      ao_bookmark_str = ""
+      ao_entries.each_with_index do |entry, i|
+        next_entry = ao_entries[i + 1]
+        has_child = next_entry && next_entry.depth > entry.depth
+        while open_depths.last && open_depths.last >= entry.depth
+          open_depths.pop
+          ao_bookmark_str << "</bookmark>"
+        end
+        title_no_date = strip_mixed_content(entry.display_string.split(',').first.to_s)
+        if has_child
+          ao_bookmark_str << %Q(<bookmark name="#{title_no_date}" href="##{entry.uri}">)
+          open_depths.push(entry.depth)
+        else
+          ao_bookmark_str << %Q(<bookmark name="#{title_no_date}" href="##{entry.uri}"/>)
+        end
+      end
+      while open_depths.pop
+        ao_bookmark_str << "</bookmark>"
+      end
+    %>
+    <%= ao_bookmark_str %>
+  </bookmark>
+  <% end %>
+</bookmarks>

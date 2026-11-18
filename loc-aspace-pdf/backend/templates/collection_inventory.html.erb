@@ -1,0 +1,17 @@
+<%
+  fa_lang = @resource.finding_aid['language']
+  lang_attr = (fa_lang && fa_lang != 'eng') ? %Q( lang="#{fa_lang}") : ''
+%>
+<div class="collection-inventory"<%= lang_attr.html_safe %>>
+<% if has_children %>
+    <a id="collection-inventory"></a>
+    <h3><%= I18n.t('pdf_reports.collection_inventory') %></h3>
+    <table class="collection-inventory-header">
+      <tr>
+  <td class="instance">Container</td>
+  <td class="title">Contents</td>
+      </tr>
+      <%= yield %>
+    </table>
+<% end %>
+</div>

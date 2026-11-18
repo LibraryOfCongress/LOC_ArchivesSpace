@@ -1,0 +1,431 @@
+<head>
+  <meta charset="utf-8" />
+  <% pdf_title = title_string %>
+  <% pdf_author = @resource.resolved_repository && @resource.resolved_repository['name'] ? @resource.resolved_repository['name'] : 'ArchivesSpace' %>
+  <% pdf_subject = "Finding aid for #{short_title}" %>
+  <% pdf_keywords = [@resource.identifier, @resource.ead_id, 'finding aid', 'archives'].compact.join(', ') %>
+  <title><%= pdf_title %></title>
+  <meta name="title" content="<%= pdf_title %>" />
+  <meta name="author" content="<%= pdf_author %>" />
+  <meta name="subject" content="<%= pdf_subject %>" />
+  <meta name="keywords" content="<%= pdf_keywords %>" />
+  <style>
+    body {
+  font-family: <%= AppConfig[:pui_pdf_font_name] %>;
+  line-height: <%= AppConfig[:pui_pdf_paragraph_line_height] %>;
+  font-size: 9pt;
+  line-height: 1.2;
+    }
+
+    .title-page {
+      page-break-after: always;
+      position: relative;
+      height: 58em;
+    }
+
+   .toc-page {
+     page-break-after: always;
+    }
+
+    span.title,
+    span.render-italic
+    {
+      font-style: italic;
+    }
+
+    span.render-bold {
+      font-weight: bold;
+    }
+
+   .title {
+     line-height: 140%;
+     line-height: <%= AppConfig[:pui_pdf_title_line_height] %>;
+   }
+
+    .custom-bullet li {
+        list-style-type: none;
+        position: relative;
+    }
+
+    .custom-bullet li::before {
+        content: '•';
+        position: absolute;
+        left: -0.8em;
+        font-size: 1.1em;
+    }
+
+    div.logo {
+  display: block;
+  width: 100%;
+  height: 250px;
+  background-repeat: no-repeat;
+  background-size: 100% auto;
+  background-origin: content-box;
+  background-position: 50% 50%;
+    }
+
+    .logo img {
+       width: 200px;
+    }
+
+    ul.toc {
+  list-style-type: none;
+  margin-left: 0;
+  padding-left: 1em;
+    }
+
+    ul.toc ul {
+  list-style-type: none;
+  margin: 0;
+  padding-left: 1em;
+    }
+
+    a {
+  color: #3333FF;
+    }
+
+
+    .toc a {
+  color: black;
+  text-decoration: none;
+    }
+
+
+    ul.toc span.toc-entry a::after {
+  content: leader('.');
+    }
+
+    ul.toc span.toc-page a::after {
+  content: target-counter(attr(href), page);
+    }
+
+    a.record-title {
+  color: black;
+  font-weight: bold;
+    }
+
+    /* container layout / disable floats entirely.
+       floats in Flying Saucer cause cross-record bleed in deeply
+       nested structures. The box/folder labels render on their own line below
+       the AO title */
+    .ao-summary {
+      width: 100%;
+      float: none;
+      display: block;
+    }
+
+    .ao-summary a.record-title {
+      font-size: 100%;
+      font-weight: bold;
+    }
+
+    .container-information {
+      width: 100%;
+      float: none;
+      display: block;
+      text-align: left;
+      font-size: 80%;
+      color: #333;
+      margin: 2px 0 4px 0;
+    }
+
+    .container-information .box-area {
+      display: block;
+      float: none;
+      width: auto;
+    }
+    .container-information .box-string,
+    .container-information .folder-string {
+      display: inline-block;
+      float: none;
+      margin: 0 8px 0 0;
+      overflow: visible;
+      text-align: left;
+    }
+
+    /* series-header gray banner */
+    .first-post {
+      padding-top: 4px;
+      padding-bottom: 4px;
+    }
+    .first-post .container-information {
+      margin-top: 4px;
+      margin-bottom: 2px;
+    }
+
+    h2 {
+  font-size: 11pt;
+  margin-top: 0.6em;
+  margin-left: 0;
+  border-top-width: 2px;
+  padding: 4px 0;
+  border-top: 2px #000 solid;
+  border-bottom: 1px #000 dotted;
+    }
+
+    h2 + p {
+       margin-left: 20px;
+    }
+
+    h3 {
+  font-size: 1em;
+  font-weight: bold;
+  margin: 1.33em 0;
+    }
+
+    .subtitle {
+  font-size: 1em;
+  font-weight: bold;
+  margin: 1.33em 0;
+    }
+
+    div#note-prefercite {
+       border: 2px #000 solid;
+       padding: 5px;
+    }
+
+    table.collection-inventory-header {
+      margin-top: 8px;
+      margin-bottom: 2px;
+      width: 100%;
+    }
+
+    table.collection-inventory-header td.title {
+       width: 90%;
+       text-align: left;
+    }
+
+    table.collection-inventory-header td.instance {
+       width: 10%;
+       text-align: left;
+    }
+
+    table.chronlist {
+      width: 100%;
+      table-layout: fixed;
+      th {
+  width: 20%;
+      }
+      td {
+  width: 80%;
+      }
+    }
+    dl {
+       overflow: hidden;
+       margin: 0.23 em 0;
+    }
+
+    dt, dd { float: left; margin: 0; margin-top: 0.15em; }
+    dt { clear: both; font-weight: bold; width: 20%; text-align: right; margin-right: 1em; }
+    dd { width: 70%; }
+
+    .title-block {
+  /* border-bottom: solid 2px black; */
+    }
+
+    .bioghist dl { width: auto; }
+    .bioghist dt { width: 110px; font-weight: bold; }
+    .bioghist dd { width: 380px; margin-left: 120px; }
+
+    .bioghist table th {
+      text-align: left;
+    }
+
+    div.title-text-block p {
+  margin: 0;
+    }
+
+    .title-block h2 {
+  border: 0;
+    }
+
+    .title-page .repository-information {
+  position: absolute;
+  bottom: 0;
+  width: 95%;
+  padding: 1em;
+    }
+
+    .repository-information > * {
+  padding-left: 1em;
+    }
+
+    .repository-information > .repository-name {
+  padding-left: 0;
+    }
+
+    .repository-address {
+       line-height: 5px;
+    }
+
+
+    .print-record-border {
+  padding-left: 0.5em;
+  /* border: 1px solid #f00; */
+  /* margin: 0; /*
+
+  /* Get rid of annoying vertical whitespace */
+  /* margin-top: -8px; */
+  /* padding-top: 8px; */
+  /* padding-bottom: 10px !important; */
+    }
+
+    .avoid-break {
+  margin-top: 2px;
+  break-inside: avoid;
+  page-break-inside: avoid;
+    }
+
+    .print-record {
+  margin-bottom: 0.15em;
+  display: block;
+  border-top: solid 1px #dedede;
+  padding-top: 3px;
+  padding-bottom: 4px;
+    }
+
+    .print-record-border.print-record.level-1 { padding-top: 0; margin-top: 0.4em; }
+
+    .print-record-border.level-1 {
+      margin: 2px;
+    }
+
+    .print-record-border.level-2 {
+      margin-left: 16px;
+    }
+
+    .print-record-border.level-3 {
+      margin-left: 24px;
+    }
+
+    .print-record-border.level-4 {
+      margin-left: 32px;
+    }
+
+    .print-record-border.level-5,
+    .print-record-border.level-6,
+    .print-record-border.level-7,
+    .print-record-border.level-8,
+    .print-record-border.level-9,
+    .print-record-border.level-10,
+    .print-record-border.level-11,
+    .print-record-border.level-12 {
+      margin-left: 40px;
+    }
+
+    .print-record h3 {
+      margin: 0;
+    }
+
+    .print-record h4 {
+      font-size: 90%;
+      font-weight: normal;
+      font-style: italic;
+      margin: 0.2em 0 0.1em 0;
+    }
+
+    .collection-inventory > h3 {
+      font-size: 11pt;
+      margin-top: 0.6em;
+      margin-left: 0;
+      border-top-width: 2px;
+      padding: 4px 0;
+      border-top: 2px #000 solid;
+      border-bottom: 1px #000 dotted;
+    }
+
+    /* note text smaller than AO title */
+    .print-record p {
+      font-size: 90%;
+      margin: 0;
+    }
+
+    .print-record dl {
+  margin: 0 0 0.5em 0;
+    }
+
+
+    .italic {
+  font-style: italic;
+    }
+
+    .inherit {
+  font-style: italic;
+    }
+
+    .print-record-border a.record-title {
+  color: black;
+  font-weight: normal;
+    }
+
+    .box-area {
+       /* margin-top: 5px; */
+       display: block;
+       width: 250px;
+    }
+
+    .box-string {
+       float: left;
+       text-align: left;
+       margin-right: 10px;
+       overflow: scroll;
+    }
+
+    .folder-string {
+       float: right;
+       margin-left: 10px;
+       overflow: scroll;
+    }
+    .first-post {
+       background-color: #eee;
+       padding-top: 10px;
+       padding-bottom: 10px;
+    }
+
+    .print-record-border.first-post a.record-title {
+       font-weight: bold !important;
+    }
+
+    .indented dl,
+    .indented a {
+      font-size: 85%;
+    }
+
+    .indented dt,
+    .indented dd { margin-top: 0.1em; }
+
+    <%# Hide headers/footers on the titlepage %>
+    @page :first {
+  @top-center {
+      content: '';
+  }
+
+  @bottom-center {
+      content: '';
+  }
+    }
+
+    @page {
+       <% if @resource.finding_aid['title'] %>
+   <% short_title = @resource.finding_aid['title'] %>
+       <% else %>
+   <% short_title = @resource.display_string %>
+       <% end %>
+
+  <% if short_title != '' %>
+  @top-center {
+      font-size: 80%;
+      color: #666;
+      content: '<%= short_title %>';
+  }
+  <% end %>
+
+  @bottom-center {
+      font-size: 80%;
+      color: #666;
+      content: '- Page ' counter(page) ' -';
+  }
+    }
+
+  </style>
+</head>

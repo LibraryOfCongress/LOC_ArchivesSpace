@@ -60,7 +60,20 @@ describe 'PDF Record Model' do
                                "date_to": "1865"
                              }
                            ])
-                   ])
+                   ]),
+             build(:json_note_multipart,
+                   type: "userestrict"),
+             build(:json_note_multipart,
+                   type: "processinfo"),
+             build(:json_note_multipart,
+                   type: "separatedmaterial"),
+             build(:json_note_multipart,
+                   type: "separatedmaterial"),
+             build(:json_note_multipart,
+                   type: "otherfindaid"),
+             build(:json_note_multipart,
+                   type: "otherfindaid",
+                   label: "Catalog Record")
            ])
   }
 
@@ -110,7 +123,7 @@ describe 'PDF Record Model' do
     expect(record.ead_location).to eq resource.ead_location
   end
 
-  it "exposes the level for the an archival object" do
+  it "exposes the level for the archival object" do
     ao = create(:json_archival_object,
                 resource: {ref: resource.uri},
                 publish: true,
@@ -187,5 +200,40 @@ describe 'PDF Record Model' do
     pdf.each_ao {|ao| aos << ao}
     expect(aos[0].notes).to have_key('otherfindaid')
     expect(aos[0].notes['otherfindaid'].size).to eq 1
+  end
+
+  it "captures names of linked agents at the ao level" do
+    agent = create(:json_agent_person)
+    resource = create(:json_resource)
+    create(:json_archival_object,
+           resource: {ref: resource.uri},
+           publish: true,
+           title: "Agent AO",
+           linked_agents: [{
+                             ref: agent.uri,
+                             role: "subject",
+                           }]
+          )
+
+    pdf = FindingAidPDF.new($repo_id, resource.id, include_unpublished: true)
+    record = pdf.instance_variable_get(:@resource)
+    aos = []
+    pdf.each_ao {|ao| aos << ao}
+    expect(aos[0].linked_agent_names).to eq([agent.display_name['sort_name']])
+  end
+
+  describe "note helpers" do
+    let(:pdf) { FindingAidPDF.new($repo_id, resource.id, include_unpublished: true) }
+
+    it "organizes notes for the administrative information section of the pdf" do
+      expect(pdf.administrative_information_notes.map {|k,_| k}).not_to include("bioghist")
+      expect(pdf.administrative_information_notes.map {|k,_| k}).to include("processinfo")
+      expect(pdf.administrative_information_notes["separatedmaterial"].size).to eq 2
+    end
+
+    it "treats an otherfindaid note with a certain label as a special catalog record" do
+      expect(pdf.administrative_information_notes["otherfindaid"].size).to eq 2
+      expect(pdf.catalog_record_note['label']).to eq("Catalog Record")
+    end
   end
 end

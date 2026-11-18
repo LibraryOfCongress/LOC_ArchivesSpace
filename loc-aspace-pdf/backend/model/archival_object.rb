@@ -268,5 +268,11 @@ module PDF
       md.delete_if { |key, value| value.empty? }
     end
 
+    def linked_agent_names
+      @linked_agent_names ||= json.fetch('linked_agents', []).map {|agent|
+        agent['_resolved']['display_name']['sort_name']
+      }
+      @linked_agent_names
+    end
   end
 end

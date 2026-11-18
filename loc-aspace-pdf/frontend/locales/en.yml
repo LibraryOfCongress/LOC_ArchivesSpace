@@ -18,6 +18,8 @@ en:
     userestrict: Conditions Governing Use
     accruals: Accruals
     acqinfo: Immediate Source of Acquisition
+    revision_statement: Revision Statement
+    abstract: Abstract
 
   extent_number_type: "%{number} %{type}"
   extent_phys_details: " : %{deets}"
@@ -48,3 +50,5 @@ en:
         series_statement: Series statement
         note: Note
         revision: Revision Statements
+  pdf:
+    linked_agent_names: Related Names

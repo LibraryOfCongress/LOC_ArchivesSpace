@@ -69,6 +69,14 @@ en:
         scope_by_date: Scope by date?
         from: From
         to: To
+    loc_published_finding_aids_report:
+      title: Pubished Finding Aids Report
+      description:  A report that divisions can use to accurately track how many finding aids (resource records) have been published within a specific time range.
+      parameters:
+        scope_by_date: Scope by date?
+        from: From
+        to: To
+
     translation_defaults:
       loc_magmar_id: Magmar ID
       file_uri: File URI

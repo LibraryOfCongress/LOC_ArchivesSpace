@@ -25,31 +25,38 @@ class FindingAidRenderer
   end
 
   def render(ticker)
-    layout = get_template('layout.erb')
-    archival_object = get_template('archival_object.erb', "(record:, level:, is_parent:)")
-    dolinks = get_template('digital_object_links.erb', "(instances:, include_unpublished:)")
+    layout = get_template('layout')
+    archival_object = get_template('archival_object', "(record:, level:, is_parent:)")
+    dolinks = get_template('digital_object_links', "(instances:, include_unpublished:)")
     result = layout.render(@scope) do
       inner_result = ""
-      header = get_template('header.erb')
+      header = get_template('header')
       ticker.log("rendering header")
-      inner_result << header.render(@scope)
-      body = get_template('body.erb')
+      header_str = header.render(@scope)
+      bookmarks = get_template('bookmarks')
+      ticker.log("rendering bookmarks")
+      bookmarks_str = bookmarks.render(@scope)
+      if header_str.sub!(/<\/head>/i, "#{bookmarks_str}</head>").nil?
+        ticker.log("Warning: could not inject PDF bookmarks (no </head> in header template)")
+      end
+      inner_result << header_str
+      body = get_template('body')
       ticker.log("rendering body")
       inner_result << body.render(@scope) do
-        titlepage = get_template('titlepage.erb')
+        titlepage = get_template('titlepage')
         ticker.log("rendering titlepage")
         body_str = titlepage.render(@scope)
         ticker.log("rendering toc")
-        toc = get_template('toc.erb')
+        toc = get_template('toc')
         body_str += toc.render(@scope)
-        resource = get_template('resource.erb')
+        resource = get_template('resource')
         ticker.log("rendering resource")
         body_str += resource.render(@scope) do
           ticker.log("rendering do links for resource")
           do_str = dolinks.render(@scope, instances: @scope.instances, include_unpublished: @scope.include_unpublished?)
           do_str
         end
-        collection_inventory = get_template('collection_inventory.erb')
+        collection_inventory = get_template('collection_inventory')
         ticker.log("rendering collection inventory")
         body_str += collection_inventory.render(@scope) do
           ao_list = ""
@@ -76,6 +83,7 @@ class FindingAidRenderer
   end
 
   def get_template(template, fixed_locals = "()")
+    template = "#{template}.html.erb" unless template =~ /erb$/
     Tilt::ErubiTemplate.new(template_path(template), fixed_locals: fixed_locals)
   end
 end
@@ -205,8 +213,30 @@ class FindingAidPDF
 
     renderer.layout
 
+    #set the PDF metadata before creating the PDF
     pdf_output_stream = java.io.FileOutputStream.new(pdf_file.path)
-    renderer.create_pdf(pdf_output_stream)
+
+    begin
+      renderer.create_pdf(pdf_output_stream, false)
+
+      writer = renderer.get_writer
+      if writer.nil?
+        ticker.log("Warning: PDF metadata not set")
+      else
+        info = writer.get_info
+        pdf_metadata_fields.each do |key, value|
+          info.put(key,
+                   Java::ComLowagieTextPdf::PdfString.new(
+                     value.to_s,
+                     Java::ComLowagieTextPdf::PdfObject::TEXT_UNICODE))
+        end
+      end
+    rescue => e
+      ticker.log("Warning: failed to set PDF metadata: #{e.class}: #{e.message}")
+    ensure
+      renderer.finishPDF rescue nil
+    end
+
     pdf_output_stream.close
 
     out_html.unlink
@@ -220,6 +250,36 @@ class FindingAidPDF
 
   def resolved_repository
     @resource.repository['_resolved']
+  end
+
+  def pdf_metadata_fields
+    repo_name = (resolved_repository && resolved_repository['name']).to_s.strip
+
+    title = [title_string.to_s.strip, repo_name].reject(&:empty?).join('. ')
+
+    keyword_parts = pdf_source_agent_names + ['finding aids', 'collections']
+    keywords = keyword_parts.reject { |s| s.nil? || s.to_s.strip.empty? }.join('. ')
+
+    {
+      Java::ComLowagieTextPdf::PdfName::TITLE    => title,
+      Java::ComLowagieTextPdf::PdfName::AUTHOR   => repo_name,
+      Java::ComLowagieTextPdf::PdfName::SUBJECT  => pdf_abstract_text,
+      Java::ComLowagieTextPdf::PdfName::KEYWORDS => keywords,
+    }
+  end
+
+  def pdf_abstract_text
+    note = @resource.note('abstract') rescue nil
+    return '' unless note && note['note_text']
+    strip_mixed_content(note['note_text']).to_s.strip
+  end
+
+  def pdf_source_agent_names
+    source_rels = (@resource.agents && @resource.agents['source']) || []
+    source_rels.map { |rel|
+      resolved = rel['_resolved'] || {}
+      (resolved['display_name'] && resolved['display_name']['sort_name']) || resolved['title']
+    }.compact.map { |s| s.to_s.strip }.reject(&:empty?).uniq
   end
 
   def repository_information
@@ -261,7 +321,11 @@ class FindingAidPDF
         json = ArchivalObject.to_jsonmodel(id)
         ao_record = PDF::ArchivalObject.new({"json" => URIResolver.resolve_references(
                                                ArchivalObject.to_jsonmodel(id),
-                                               ['top_container', 'digital_object']
+                                               [
+                                                 'top_container',
+                                                 'digital_object',
+                                                 'linked_agents'
+                                               ]
                                              )},
                                             {include_unpublished: @include_unpublished})
         [ao_record, entry]
@@ -289,5 +353,31 @@ class FindingAidPDF
 
   def file_version_is_clickable?(file_version)
     file_version['file_uri'].start_with?(/https?:\/\//)
+  end
+
+  def administrative_information_notes
+    @non_administrative_note_types ||= %w(bioghist \
+        scopecontent relatedmaterial odd arrangement \
+        prefercite)
+    notes = @resource.notes.reject { |note_type, notes|
+      @non_administrative_note_types.include? note_type
+    }
+    if notes.has_key?("otherfindaid")
+      notes['otherfindaid'] = notes['otherfindaid'].reject { |note|
+        note['label'] == "Catalog Record"
+      }
+    end
+    notes
+  end
+
+  def catalog_record_note
+    @catalog_record_note ||= if @resource.notes.has_key?("otherfindaid")
+                               @resource.notes["otherfindaid"].find { |note|
+                                 note['label'] == "Catalog Record"
+                               }
+                             else
+                               nil
+                             end
+    @catalog_record_note
   end
 end

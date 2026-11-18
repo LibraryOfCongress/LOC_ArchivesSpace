@@ -25,27 +25,6 @@ class LocAccessionsArrearageReport < AbstractReport
     puts query_string
   end
 
-  def ordered_row(row)
-    @ordered_row_keys ||= [
-      :title,
-      :identifier,
-      :date_received_by_library,
-      :acquisition_type,
-      :is_new,
-      :languages,
-      :related_resource_titles,
-      :related_resource_extents
-    ]
-    ordered_row = {}
-    @ordered_row_keys.each do |key|
-      ordered_row[key] = nil
-    end
-    row.each do |k, v|
-      ordered_row[k] = v
-    end
-    ordered_row
-  end
-
   def query_string
     date_condition = if @date_scope
                       "accession_date >

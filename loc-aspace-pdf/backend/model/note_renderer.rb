@@ -119,7 +119,7 @@ class ERBNoteRenderer < NoteRenderer
   def render(type, note, result)
     result['label'] = build_label(type, note)
     template_name = type.start_with?("note_") ? type : "note_#{type}"
-    note_template = get_template("#{template_name}.erb")
+    note_template = get_template("#{template_name}.html.erb")
     result['note_text'] = note_template.render(self, note: note)
     result
   end

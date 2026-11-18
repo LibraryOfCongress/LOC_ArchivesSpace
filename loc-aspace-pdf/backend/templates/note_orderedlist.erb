@@ -1,6 +1,6 @@
 <div class="note_orderedlist">
   <div class="enumeration-<%= note['enumeration'] %>">
-    <ol>
+    <ol class="custom-bullet">
       <% Array(note['items']).each do |item| %>
         <li><%= process_mixed_content(item) %></li>
       <% end %>
