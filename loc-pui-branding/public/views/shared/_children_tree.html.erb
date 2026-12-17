@@ -43,18 +43,57 @@
       var root_uri = '<%= app_prefix(root_node_uri) %>';
       var should_link_to_record = true;
 
+      (function() {
+          var _origExpand = LargeTree.prototype.expandNode;
+          LargeTree.prototype.expandNode = function(row, done_callback) {
+              try {
+                  console.log('[AS-664] expandNode called', {
+                      rowLength: row && row.length,
+                      id: row && row.attr && row.attr('id'),
+                      uri: row && row.data && row.data('uri'),
+                      isRootRow: row && row.is && row.is('.root-row')
+                  });
+              } catch (e) { }
+              if (!row || row.length === 0) {
+                  console.warn('[AS-664] expandNode received empty row, skipping to avoid throw');
+                  if (done_callback) done_callback();
+                  return;
+              }
+              return _origExpand.call(this, row, done_callback);
+          };
+      })();
+
       var tree = new LargeTree(new TreeDataSource(root_uri + '/tree'),
           $('#tree-container'),
           root_uri,
           true,
           new SimpleRenderer(should_link_to_record),
           function() {
-              var tree_id = TreeIds.uri_to_tree_id('<%= current_node_uri %>');
+              var current_node_uri = '<%= current_node_uri %>';
+              var tree_id = TreeIds.uri_to_tree_id(current_node_uri);
+              console.log('[AS-664] tree loaded. current_node_uri=', current_node_uri, 'tree_id=', tree_id, 'root_uri=', root_uri);
               tree.setCurrentNode(tree_id, function() {
-                  tree.elt.scrollTo('#'+tree_id, 0, {offset: -50});
+                  var container = document.getElementById('tree-container');
+                  var current = document.getElementById(tree_id);
+                  console.log('[AS-664] setCurrentNode callback fired', {
+                      containerFound: !!container,
+                      currentFound: !!current,
+                      containerScrollable: container ? (container.scrollHeight > container.clientHeight) : null,
+                      containerScrollTop: container && container.scrollTop,
+                      containerClientHeight: container && container.clientHeight,
+                      containerScrollHeight: container && container.scrollHeight
+                  });
+                  if (!container || !current) return;
+                  var containerRect = container.getBoundingClientRect();
+                  var currentRect = current.getBoundingClientRect();
+                  container.scrollTop += (currentRect.top - containerRect.top) - 50;
               });
           },
           function(current_node, tree) {
+            console.log('[AS-664] node_selected_callback firing expandNode on current', {
+                id: current_node && current_node.attr && current_node.attr('id'),
+                uri: current_node && current_node.data && current_node.data('uri')
+            });
             tree.expandNode(current_node);
           });
   </script>

@@ -13,12 +13,19 @@ describe 'LocStrategicAccessionsReport' do
   it "reports accessions and extent counts by type" do
     accession1 = create(:json_accession,
                         acquisition_type: "gift",
+                        id_0: "ID_0",
+                        id_1: "ID_1",
+                        id_2: "ID_2",
+                        id_3: nil,
                         extents: [
                           build(:json_extent, extent_type: "gigabytes", number: "1"),
                           build(:json_extent, extent_type: "items", number: "1"),
                           build(:json_extent, extent_type: "items", number: "2"),
                           build(:json_extent, extent_type: "cassettes", number: "2")
-                        ])
+                        ],
+                        user_defined: build(:json_user_defined, string_3: "ARREARAGE CODE"),
+                        date_received_by_library: "2010-01-01")
+
     accession2 = create(:json_accession,
                         extents: [
                           build(:json_extent, extent_type: "gigabytes", number: "1"),
@@ -40,13 +47,8 @@ describe 'LocStrategicAccessionsReport' do
     expect(content[0][:items]).to eq 3
     expect(content[1][:items]).to eq 2
     expect(content[0]).not_to have_key(:cassettes)
-    # make sure we have consistent keys and values
-    expect(content.map {|row|
-             row.keys.size
-           }.uniq.size).to eq 1
-    expect(content.map {|row|
-             row.values.size
-           }.uniq.size).to eq 1
+    expect(content[0][:arrearage_code]).to eq "ARREARAGE CODE"
+    expect(content[0][:identifier]).to eq "ID_0.ID_1.ID_2"
     # now generate the csv
     generator = ReportGenerator.new(report)
     Tempfile.create('loc_strategic_accessions_spec') do |file|

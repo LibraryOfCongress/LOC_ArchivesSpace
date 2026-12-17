@@ -61,8 +61,7 @@
 	    .map(&:to_s)
 	    .map(&:strip)
 	    .reject(&:blank?)
-	    .reject { |uri| uri.start_with?('/') }
-	    .map { |uri| uri.match?(/\Ahttps?:\/\//i) ? uri : "https://#{uri}" }
+	    .select { |uri| uri.start_with?('https') }
 	else
 	  []
 	end

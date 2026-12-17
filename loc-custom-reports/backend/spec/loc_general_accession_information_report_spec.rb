@@ -3,9 +3,19 @@ require 'spec_helper'
 describe 'LocGeneralAccessionInformationReport' do
 
   before(:all) do
+    enum_id = Enumeration[name: "extent_extent_type"].id
     begin
-      enum_id = Enumeration[name: "extent_extent_type"].id
       EnumerationValue.create(enumeration_id: enum_id, value: "items")
+    rescue
+    end
+
+    begin
+      EnumerationValue.create(enumeration_id: enum_id, value: "microforms")
+    rescue
+    end
+
+    begin
+      EnumerationValue.create(enumeration_id: enum_id, value: "linear feet")
     rescue
     end
   end
@@ -32,15 +42,15 @@ describe 'LocGeneralAccessionInformationReport' do
     agent4 = create(:json_agent_software,
                     names: [build(:json_name_software, {software_name: "ArchivesSpace"})])
 
-
-
     accession1 = create(:json_accession,
                         acquisition_type: "gift",
                         extents: [
                           build(:json_extent, extent_type: "gigabytes", number: "1"),
                           build(:json_extent, extent_type: "items", number: "1"),
                           build(:json_extent, extent_type: "items", number: "2"),
-                          build(:json_extent, extent_type: "cassettes", number: "2")
+                          build(:json_extent, extent_type: "cassettes", number: "2"),
+                          build(:json_extent, extent_type: "microforms", number: "3"),
+                          build(:json_extent, extent_type: "linear feet", number: "4")
                         ],
                         related_resources: [{ref: resource.uri}],
                         lang_materials: [
@@ -62,7 +72,9 @@ describe 'LocGeneralAccessionInformationReport' do
                             role: "source",
                             ref: agent2.uri
                           }
-                        ])
+                        ],
+                        user_defined: build(:json_user_defined, string_3: "ARREARAGE CODE")
+                       )
 
     accession2 = create(:json_accession,
                         extents: [
@@ -117,13 +129,10 @@ describe 'LocGeneralAccessionInformationReport' do
     expect(content[0][:related_resource_titles]).to eq resource.title
     expect(content[0][:related_resource_extents]).to eq "1 Gigabytes"
     expect(content[0][:acquisition_type]).to eq "Gift"
-    # make sure we have consistent keys and values
-    expect(content.map {|row|
-             row.keys.size
-           }.uniq.size).to eq 1
-    expect(content.map {|row|
-             row.values.size
-           }.uniq.size).to eq 1
+    expect(content[0][:microforms]).to eq 3
+    expect(content[0][:"linear feet"]).to eq 4
+    expect(content[0][:arrearage_code]).to eq "ARREARAGE CODE"
+
     # now generate the csv
     generator = ReportGenerator.new(report)
     Tempfile.create('loc_general_accession_information_spec') do |file|

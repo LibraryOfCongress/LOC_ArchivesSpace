@@ -19,6 +19,8 @@ en:
       string_3: "P&P - Arrearage Code"
       string_4: Mus - Purchase Fund
       text_1: Location Information
+      boolean_1: Acknowledgement Needed
+      boolean_2: Mus - Non-Special Collection
   revision_statement:
     agent: Agent
     agent_type: Agent Type

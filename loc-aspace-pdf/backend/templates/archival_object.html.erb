@@ -1,156 +1,230 @@
-<tr>
-<td>
-  <% Array(record.instances).each do |instance| %>
-      <% if instance['sub_container'] %>
-    <div class="container-information">
-  <%
-    if instance['sub_container'] &&
-       instance['sub_container']['top_container'] &&
-       instance['sub_container']['top_container']['_resolved'] &&
-       instance['sub_container']['top_container']['_resolved']['display_string']
-
-       tc_display_string = instance['sub_container']['top_container']['_resolved']['display_string']
-       box_string = tc_display_string
-    else
-      box_string = ""
-    end
-
-    if instance['sub_container'] &&
-       instance['sub_container']['type_2'] &&
-       instance['sub_container']['indicator_2']
-      folder_string = instance['sub_container']['type_2'] + " " + instance['sub_container']['indicator_2']
-    else
-      folder_string = ""
-    end
-   %>
-
-  <% unless box_string.empty? && folder_string.empty? %>
-    <div class="box-area">
-      <% unless box_string.empty? %>
-  <div class="box-string"><%= box_string %></div>
-      <% end %>
-
-      <% unless folder_string.empty? %>
-  <div class="folder-string"><%= folder_string %></div>
-      <% end %>
-    </div>
-  <% end %>
-    </div>
-      <% end %>
-  <% end %>
-</td>
-<td>
-
-
 <%
-format_container = lambda do |type, indicator|
-    if type
-  type = type.capitalize
-    end
+  heading_tag = inventory_heading_tag(level, is_parent)
+  is_heading  = !heading_tag.nil?
 
-    [type, indicator].compact.join(' ')
-end
-%>
-<%
-  is_heading = is_parent && (record.level == "series" || record.level == "subseries" || record.level == "collection")
 %>
 
-<div class="avoid-break">
-    <div class="print-record-border print-record level-<%= level %> <%= is_heading ? "first-post" : "" %>">
-
-  <% content = capture do %>
-  <p id="<%= record.ref_id %>"><a class="record-title" id="<%= record.uri %>"><%= process_mixed_content_title(record.display_string).html_safe %></a></p>
-
-   <% record.notes.each do |note_type, note| %>
-     <% if note_type == 'scopecontent' %>
-       <% note.each do |n| %>
-   <% if !n['is_inherited'] %>
-     <h4>
-       <% if n['label'] %>
-     <%= process_mixed_content(n['label']) %>
-       <% else %>
-     <%= I18n.t("enumerations._note_types.scopecontent") %>
-       <% end %>
-     </h4>
-     <p><%= n['note_text'].html_safe %></p>
-   <% end %>
-       <% end %>
-     <% end %>
-   <% end %>
-   <% end %>
-
-   <%= level == 1 ? content_tag(:div, content, class: "ao-summary") : content %>
-
-  <div class="indented">
-      <dl>
-    <% if record.direct_component_id.present? %>
-  <dt><%= I18n.t('resource._public.finding_aid.identifier') %></dt>
-  <dd><%= record.direct_component_id %></dd>
-    <% end %>
-
-    <% record.notes.each do |note_type, note| %>
-  <% if note_type != 'physdesc' && note_type != 'scopecontent' %>
-    <% note.each do |n| %>
-      <% if !n['is_inherited'] %>
-  <dt>
-    <% if n['label'] %>
-  <%= process_mixed_content(n['label']) %>
-    <% else %>
-  <%= I18n.t("enumerations._note_types.#{note_type}", default: note_type) %>
-    <% end %>
-  </dt>
-  <dd><%= n['note_text'].html_safe %></dd>
-      <% end %>
-    <% end %>
+<% if is_heading %>
+<tr class="series-heading level-<%= level %>">
+  <% if level.to_i <= 1 %>
+  <td colspan="2">
+  <% else %>
+  <td class="col-container"></td>
+  <td class="col-contents">
   <% end %>
-    <% end %>
-
-    <% record.extents.each do |extent| %>
-  <% next if extent['_inherited'] %>
-  <dt><%= I18n.t('resource._public.physdesc') %></dt><dd><%= extent['display'] %></dd>
-    <% end %>
-
-    <% unless record.notes.include?('langmaterial') || record.lang_materials.blank? %>
-      <% record.lang_materials.each do |lang_material| %>
-  <% next if lang_material['_inherited'] %>
-  <dt><%= I18n.t('resource._public.lang') %></dt>
-      <dd><%= t('enumerations.language_iso639_2.' + lang_material['language']) %></dd>
+    <div class="series-heading-block">
+      <% if level.to_i <= 1 %>
+        <div class="running-series"><%= process_mixed_content_title(record.display_string).html_safe %></div>
       <% end %>
-    <% end %>
+      <div class="running-continued"><div class="continued-label"><%= process_mixed_content_title(record.display_string).html_safe %> (continued)</div></div>
+      <<%= heading_tag %> class="series-title" id="<%= record.ref_id %>">
+        <a class="record-title" id="<%= record.uri %>"><%= process_mixed_content_title(record.display_string).html_safe %></a>
+      </<%= heading_tag %>>
 
-    <% record.notes.each do |note_type, note| %>
-      <% if note_type == 'physdesc' %>
-  <% note.each do |n| %>
-    <% if !n['is_inherited'] %>
-      <dt><%= I18n.t('resource._public.physdesc') %></dt><dd><%= n['note_text'].html_safe %></dd>
-    <% end %>
-  <% end %>
+      <% # Scope content, arrangement, and physdesc sit directly under the heading. %>
+      <% %w(scopecontent arrangement).each do |note_type| %>
+        <% Array(record.notes[note_type]).each do |n| %>
+          <% next if n['is_inherited'] %>
+          <div class="series-note series-note-<%= note_type %>">
+            <div class="series-note-label">
+              <% if n['label'] %>
+                <%= process_mixed_content(n['label']) %>
+              <% else %>
+                <%= I18n.t("enumerations._note_types.#{note_type}", default: note_type) %>
+              <% end %>
+            </div>
+            <div class="series-note-text"><%= n['note_text'].html_safe %></div>
+          </div>
+        <% end %>
       <% end %>
-    <% end %>
-    <% if record.linked_agent_names.size > 0 %>
-      <dt><%= I18n.t('pdf.linked_agent_names') %></dt>
-      <dd>
-  <%= record.linked_agent_names.join("<br />") %>
-      </dd>
-   <% end %>
-   <!-- digital_object instances -->
-   <%= yield %>
 
-    <% subjects = Array(record.subjects).reject {|s| s['is_inherited']} %>
-    <% if !subjects.empty? %>
-  <dt><%= I18n.t('pdf_reports.controlled_access_headings') %></dt>
-  <dd>
-      <ul>
-    <% subjects.each do |subject| %>
-  <li><%= subject['title'] %></li>
-    <% end %>
-      </ul>
-  </dd>
-    <% end %>
+      <% Array(record.notes['physdesc']).each do |n| %>
+        <% next if n['is_inherited'] %>
+        <div class="series-note series-note-physdesc">
+          <div class="series-note-label"><%= I18n.t('resource._public.physdesc') %></div>
+          <div class="series-note-text"><%= n['note_text'].html_safe %></div>
+        </div>
+      <% end %>
 
-      </dl>
-  </div>
+      <% record.extents.each do |extent| %>
+        <% next if extent['_inherited'] %>
+        <div class="series-note series-note-physdesc">
+          <div class="series-note-label"><%= I18n.t('resource._public.physdesc') %></div>
+          <div class="series-note-text"><%= extent['display'] %></div>
+        </div>
+      <% end %>
+
+      <% if record.direct_component_id.present? %>
+        <div class="series-note">
+          <div class="series-note-label"><%= I18n.t('resource._public.finding_aid.identifier') %></div>
+          <div class="series-note-text"><%= record.direct_component_id %></div>
+        </div>
+      <% end %>
+
+      <% record.notes.each do |note_type, notes| %>
+        <% next if %w(scopecontent arrangement physdesc).include?(note_type) %>
+        <% notes.each do |n| %>
+          <% next if n['is_inherited'] %>
+          <div class="series-note">
+            <div class="series-note-label">
+              <% if n['label'].present? %>
+                <%= process_mixed_content(n['label']) %>
+              <% else %>
+                <%= I18n.t("enumerations._note_types.#{note_type}", default: note_type) %>
+              <% end %>
+            </div>
+            <div class="series-note-text"><%= n['note_text'].html_safe %></div>
+          </div>
+        <% end %>
+      <% end %>
+
+      <% unless record.notes.include?('langmaterial') || record.lang_materials.blank? %>
+        <% record.lang_materials.each do |lang_material| %>
+          <% next if lang_material['_inherited'] %>
+          <div class="series-note">
+            <div class="series-note-label"><%= I18n.t('resource._public.lang') %></div>
+            <div class="series-note-text"><%= t('enumerations.language_iso639_2.' + lang_material['language']) %></div>
+          </div>
+        <% end %>
+      <% end %>
+
+      <% if record.linked_agent_names.size > 0 %>
+        <div class="series-note">
+          <div class="series-note-label"><%= I18n.t('pdf.linked_agent_names') %></div>
+          <div class="series-note-text"><%= record.linked_agent_names.join("<br />") %></div>
+        </div>
+      <% end %>
+
+      <%# digital_object instances %>
+      <%= yield %>
+
+      <% subjects = Array(record.subjects).reject { |s| s['is_inherited'] } %>
+      <% unless subjects.empty? %>
+        <div class="series-note">
+          <div class="series-note-label"><%= I18n.t('pdf_reports.controlled_access_headings') %></div>
+          <div class="series-note-text">
+            <ul class="series-subjects">
+              <% subjects.each do |subject| %>
+                <li><%= subject['title'] %></li>
+              <% end %>
+            </ul>
+          </div>
+        </div>
+      <% end %>
     </div>
-</div>
-</td>
+  </td>
 </tr>
+<% else %>
+<tr class="inventory-row level-<%= level %>">
+  <td class="col-container">
+    <% Array(record.instances).each do |instance| %>
+      <% next unless instance['sub_container'] %>
+      <%
+        tc = instance.dig('sub_container', 'top_container', '_resolved')
+        box_string = tc && tc['display_string'] ? tc['display_string'] : ""
+        folder_string = if instance['sub_container']['type_2'] && instance['sub_container']['indicator_2']
+                          instance['sub_container']['type_2'] + " " + instance['sub_container']['indicator_2']
+                        else
+                          ""
+                        end
+      %>
+      <% unless box_string.empty? && folder_string.empty? %>
+        <div class="container-information">
+          <% unless box_string.empty? %>
+            <div class="box-string"><%= box_string %></div>
+          <% end %>
+          <% unless folder_string.empty? %>
+            <div class="folder-string"><%= folder_string %></div>
+          <% end %>
+        </div>
+      <% end %>
+    <% end %>
+  </td>
+
+  <td class="col-contents">
+    <div class="print-record avoid-break">
+      <p id="<%= record.ref_id %>"><a class="record-title" id="<%= record.uri %>"><%= process_mixed_content_title(record.display_string).html_safe %></a></p>
+
+      <% Array(record.notes['scopecontent']).each do |n| %>
+        <% next if n['is_inherited'] %>
+        <% if n['label'].present? %><h4><%= process_mixed_content(n['label']) %></h4><% end %>
+        <p><%= n['note_text'].html_safe %></p>
+      <% end %>
+
+      <div class="item-notes">
+        <% if record.direct_component_id.present? %>
+          <div class="note-line">
+            <span class="note-label"><%= I18n.t('resource._public.finding_aid.identifier') %></span>
+            <span class="note-text"><%= record.direct_component_id %></span>
+          </div>
+        <% end %>
+
+        <% record.notes.each do |note_type, notes| %>
+          <% next if %w(scopecontent physdesc arrangement).include?(note_type) %>
+          <% notes.each do |n| %>
+            <% next if n['is_inherited'] %>
+            <div class="note-line">
+              <span class="note-label">
+                <% if n['label'].present? %>
+                  <%= process_mixed_content(n['label']) %>
+                <% else %>
+                  <%= I18n.t("enumerations._note_types.#{note_type}", default: note_type) %>
+                <% end %>
+              </span>
+              <span class="note-text"><%= n['note_text'].html_safe %></span>
+            </div>
+          <% end %>
+        <% end %>
+
+        <% record.extents.each do |extent| %>
+          <% next if extent['_inherited'] %>
+          <div class="note-line">
+            <span class="note-label"><%= I18n.t('resource._public.physdesc') %></span>
+            <span class="note-text"><%= extent['display'] %></span>
+          </div>
+        <% end %>
+
+        <% Array(record.notes['physdesc']).each do |n| %>
+          <% next if n['is_inherited'] %>
+          <div class="note-line">
+            <span class="note-label"><%= I18n.t('resource._public.physdesc') %></span>
+            <span class="note-text"><%= n['note_text'].html_safe %></span>
+          </div>
+        <% end %>
+
+        <% unless record.notes.include?('langmaterial') || record.lang_materials.blank? %>
+          <% record.lang_materials.each do |lang_material| %>
+            <% next if lang_material['_inherited'] %>
+            <div class="note-line">
+              <span class="note-label"><%= I18n.t('resource._public.lang') %></span>
+              <span class="note-text"><%= t('enumerations.language_iso639_2.' + lang_material['language']) %></span>
+            </div>
+          <% end %>
+        <% end %>
+
+        <% if record.linked_agent_names.size > 0 %>
+          <div class="note-line">
+            <span class="note-label"><%= I18n.t('pdf.linked_agent_names') %></span>
+            <span class="note-text"><%= record.linked_agent_names.join("<br />") %></span>
+          </div>
+        <% end %>
+
+        <%# digital_object instances %>
+        <%= yield %>
+
+        <% subjects = Array(record.subjects).reject { |s| s['is_inherited'] } %>
+        <% unless subjects.empty? %>
+          <div class="note-line">
+            <span class="note-label"><%= I18n.t('pdf_reports.controlled_access_headings') %></span>
+            <ul class="note-subjects">
+              <% subjects.each do |subject| %>
+                <li><%= subject['title'] %></li>
+              <% end %>
+            </ul>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </td>
+</tr>
+<% end %>

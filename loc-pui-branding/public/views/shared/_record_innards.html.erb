@@ -30,6 +30,12 @@
         <%= render partial: 'shared/single_note', locals: {:type => type, :note_struct => note_struct, :calling_partial => 'record_innards'} %>
        <% end %>
       <% end %>
+      <% if type == 'userestrict' && calling_partial == 'show' && @result.respond_to?(:cite) && @result.cite.present? %>
+        <div class="resource-citation single_note" id="resource-citation">
+          <h2><%= t('actions.cite') %></h2>
+          <p class="note-content"><%= @result.cite %></p>
+        </div>
+      <% end %>
     <% end %>
 
     <% unless @result.extents.blank? %>

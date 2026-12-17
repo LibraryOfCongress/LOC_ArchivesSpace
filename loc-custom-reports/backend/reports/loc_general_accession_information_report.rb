@@ -27,7 +27,6 @@ class LocGeneralAccessionInformationReport < AbstractReport
 
       info[:scoped_by_date_range] = "#{@from} & #{@to}"
     end
-    puts query_string
   end
 
   def query
@@ -85,7 +84,8 @@ class LocGeneralAccessionInformationReport < AbstractReport
       resource_extents_number,
       resource_extents_extent_type,
       extent_number,
-      extent_type
+      extent_type,
+      string_3
     from accession
       left join
         (select
@@ -118,11 +118,12 @@ class LocGeneralAccessionInformationReport < AbstractReport
            )
            group by spawned_rlshp.accession_id
          ) as resource_extents on resource_extents.accession_id = accession.id
+      left join
+        user_defined on user_defined.accession_id = accession.id
     where repo_id = #{db.literal(@repo_id)} and #{date_condition}"
   end
 
   def fix_row(row)
-
     row[:names] = LocAccessionNamesSubreport.new(self, row[:id]).get_content_in_text_format
 
     ReportUtils.fix_identifier_format(row)
@@ -172,6 +173,12 @@ class LocGeneralAccessionInformationReport < AbstractReport
     end
     row.delete(:scripts)
     row.delete(:id)
+    if row[:string_3]
+      row[:arrearage_code] = row[:string_3]
+    else
+      row[:arrearage_code] = nil
+    end
+    row.delete(:string_3)
     unpack_resource_fields(row)
    end
 
@@ -191,7 +198,5 @@ class LocGeneralAccessionInformationReport < AbstractReport
     row.delete(:resource_extents_extent_type)
     return unless extent_number && extent_type
     row[:related_resource_extents] = "#{extent_number} #{extent_type}"
-
-
   end
 end

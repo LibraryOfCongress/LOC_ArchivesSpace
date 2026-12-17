@@ -1,0 +1,10 @@
+<% if %w(digital_object digital_object_component).include?(result.primary_type) && result.notes&.key?('accessrestrict') %>
+  <% result.notes['accessrestrict'].each do |note_struct| %>
+    <% note_text = note_struct['note_text'].presence || Array(note_struct['subnotes']).map { |subnote| subnote['_text'] }.compact.join(' ') %>
+    <% next if note_text.blank? %>
+    <% label = note_struct['label'].presence || t('enumerations._note_types.accessrestrict', default: 'Access and Restrictions') %>
+    <div class="accessrestrict single_note accessrestrict-inline">
+      <span class="inline-label"><%= label.html_safe %>:</span> <span class="note-content"><%= strip_tags(note_text).strip %></span>
+    </div>
+  <% end %>
+<% end %>

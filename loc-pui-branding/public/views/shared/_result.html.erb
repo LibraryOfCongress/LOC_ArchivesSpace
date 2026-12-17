@@ -14,11 +14,13 @@
   <div>
     <%= render partial: 'shared/idbadge', locals: {:result => result, :props => props } %>
     <%= render partial: 'shared/result_record_summary', locals: {:result => result, :props => props } %>
+    <%= render partial: 'shared/digital_object_access_note', locals: {:result => result} %>
   </div>
 </div>
 <% else %>
 <%= render partial: 'shared/idbadge', locals: {:result => result, :props => props } %>
 <%= render partial: 'shared/result_record_summary', locals: {:result => result, :props => props } %>
+<%= render partial: 'shared/digital_object_access_note', locals: {:result => result} %>
 <% end %>
 
 <% if result.highlights.present? %>

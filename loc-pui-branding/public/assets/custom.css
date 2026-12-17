@@ -1198,6 +1198,10 @@ nav.navbar.navbar-inverse .navbar-brand,
   color: #FFFFFF !important;
 }
 
+.resource-citation .note-content {
+  overflow-wrap: anywhere;
+}
+
 /* CITATION & PDF LINK OVERRIDES */
 .page_actions {
   position: static !important;
@@ -1278,6 +1282,21 @@ dl.row.administrative_notes dd {
   font-family: 'Open Sans Regular', sans-serif;
   color: var(--primary-text);
   margin-bottom: 0.5rem;
+}
+
+.recordrow .accessrestrict.single_note.accessrestrict-inline {
+  margin: 0.25rem 0;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--primary-text);
+}
+
+.recordrow .accessrestrict.single_note.accessrestrict-inline .inline-label {
+  font-family: 'Open Sans Bold', sans-serif;
+}
+
+.recordrow .accessrestrict.single_note.accessrestrict-inline .note-content {
+  font-family: 'Open Sans Regular', sans-serif;
 }
 
 #main-content.objects .accessrestrict-note h3 {

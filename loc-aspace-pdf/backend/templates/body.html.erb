@@ -1,3 +1,5 @@
 <body>
+  <div class="running-series"><%= process_mixed_content_title(@resource.finding_aid['title'].presence || @resource.display_string).html_safe %></div>
+  <div class="page-continued"><span class="continued-slot"></span></div>
   <%= yield %>
 </body>

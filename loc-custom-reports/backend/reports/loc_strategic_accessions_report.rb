@@ -38,11 +38,14 @@ class LocStrategicAccessionsReport < AbstractReport
                      end
     "select
       accession.id,
+      identifier,
       title,
       acquisition_type_id as acquisition_type,
       is_new,
       extent_number,
-      extent_type
+      extent_type,
+      string_3,
+      date_received_by_library
     from accession
       left join
         (select
@@ -50,6 +53,8 @@ class LocStrategicAccessionsReport < AbstractReport
           GROUP_CONCAT(number SEPARATOR ', ') as extent_number,
           GROUP_CONCAT(extent_type_id SEPARATOR ', ') as extent_type
         from extent group by accession_id) as extent_cnt on extent_cnt.accession_id = accession.id
+      left join
+        user_defined on user_defined.accession_id = accession.id
     where repo_id = #{db.literal(@repo_id)} and #{date_condition}"
   end
 
@@ -79,9 +84,15 @@ class LocStrategicAccessionsReport < AbstractReport
     row.delete(:extent_type)
     row.delete(:extent_number)
     row.delete(:id)
+    if row[:string_3]
+      row[:arrearage_code] = row[:string_3]
+    else
+      row[:arrearage_code] = nil
+    end
+    row.delete(:string_3)
   end
 
   def identifier_field
-    :accession_number
+    :identifier
   end
 end

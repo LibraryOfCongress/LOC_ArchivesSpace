@@ -27,7 +27,7 @@ class FindingAidRenderer
   def render(ticker)
     layout = get_template('layout')
     archival_object = get_template('archival_object', "(record:, level:, is_parent:)")
-    dolinks = get_template('digital_object_links', "(instances:, include_unpublished:)")
+    dolinks = get_template('digital_object_links', "(instances:, include_unpublished:, note_lines:)")
     result = layout.render(@scope) do
       inner_result = ""
       header = get_template('header')
@@ -53,7 +53,7 @@ class FindingAidRenderer
         ticker.log("rendering resource")
         body_str += resource.render(@scope) do
           ticker.log("rendering do links for resource")
-          do_str = dolinks.render(@scope, instances: @scope.instances, include_unpublished: @scope.include_unpublished?)
+          do_str = dolinks.render(@scope, instances: @scope.instances, include_unpublished: @scope.include_unpublished?, note_lines: false)
           do_str
         end
         collection_inventory = get_template('collection_inventory')
@@ -62,7 +62,7 @@ class FindingAidRenderer
           ao_list = ""
           @scope.each_ao do |record, entry, is_parent|
             ao_list += archival_object.render(@scope, record: record, level: entry.depth, is_parent: is_parent) do
-              do_str = dolinks.render(@scope, instances: record.instances, include_unpublished: @scope.include_unpublished?)
+              do_str = dolinks.render(@scope, instances: record.instances, include_unpublished: @scope.include_unpublished?, note_lines: true)
               do_str
             end
           end
@@ -368,6 +368,31 @@ class FindingAidPDF
       }
     end
     notes
+  end
+
+  NOTES_COLUMN_TYPES = %w(relatedmaterial separatedmaterial).freeze
+
+  def inventory_heading_tag(depth, is_parent)
+    return nil unless is_parent
+    return 'h2' if depth.to_i <= 1
+    return 'h3' if depth.to_i == 2
+    'h4'
+  end
+
+
+  def notes_column_entries(record)
+    entries = []
+    NOTES_COLUMN_TYPES.each do |note_type|
+      notes = record.notes[note_type]
+      next if notes.nil?
+      notes.each do |n|
+        next if n['is_inherited']
+        text = n['note_text'].to_s.strip
+        next if text.empty?
+        entries << text
+      end
+    end
+    entries
   end
 
   def catalog_record_note

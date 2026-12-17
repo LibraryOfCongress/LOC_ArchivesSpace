@@ -76,4 +76,11 @@ ArchivesSpace::Application.config.after_initialize do
     end
   end
 
+  # See https://github.com/rack/rack/issues/2326
+  Rack::Utils.default_query_parser = Rack::QueryParser.make_default(
+    Rack::Utils.key_space_limit,
+    Rack::Utils.param_depth_limit,
+    bytesize_limit: 4194304,
+    params_limit: 10000
+  )
 end

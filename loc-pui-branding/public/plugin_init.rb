@@ -25,6 +25,39 @@ ArchivesSpacePublic::Application.config.after_initialize do
     end
   end
 
+  class Record
+    SUMMARY_NOTE_TYPES = %w(abstract scopecontent).freeze
+    DIGITAL_OBJECT_SUMMARY_NOTE_TYPES = (SUMMARY_NOTE_TYPES + %w(accessrestrict)).freeze
+
+    def parse_notes
+      note_types = if !full && %w(digital_object digital_object_component).include?(primary_type)
+                     DIGITAL_OBJECT_SUMMARY_NOTE_TYPES
+                   elsif !full
+                     SUMMARY_NOTE_TYPES
+                   end
+
+      notes_html = if json.has_key?('notes')
+                     process_json_notes(json['notes'], note_types)
+                   else
+                     {}
+                   end
+
+      if json.has_key?('lang_materials')
+        lang_material_notes = json['lang_materials'].map {|l| l['notes']}.compact.reject {|e| e == [] }.flatten
+        lang_notes = process_json_notes(lang_material_notes.flatten, note_types)
+        unless lang_notes.empty?
+          lang_notes['langmaterial'].each do |s|
+            s['is_inherited'] = json['lang_materials'][0].dig('_inherited')
+          end
+        end
+
+        notes_html = notes_html.merge(lang_notes)
+      end
+
+      notes_html
+    end
+  end
+
   class NoteRenderer
     alias_method :build_label_orig, :build_label
 
